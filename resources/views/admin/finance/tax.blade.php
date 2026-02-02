@@ -3,24 +3,54 @@
 @section('title', 'Tax Management')
 
 @section('content')
-<div class="page-header d-flex align-items-center justify-content-between">
-    <div>
-        <h1>Tax / Pajak</h1>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('admin.finance.dashboard') }}">Finance Manager</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Tax</li>
-            </ol>
-        </nav>
-    </div>
-    <a href="{{ route('admin.finance.dashboard') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i> Kembali</a>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Tax / Pajak Management</h1>
+    <a href="{{ route('admin.finance.dashboard') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Kembali
+    </a>
 </div>
 
-<div class="card-container text-center py-5">
-    <i class="fas fa-file-contract fa-4x text-secondary mb-3"></i>
-    <h3>Modul Manajemen Pajak</h3>
-    <p class="text-muted">Fitur ini sedang dalam pengembangan.</p>
-    <button class="btn btn-primary mt-3" disabled>Kelola Pajak (Coming Soon)</button>
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5>Total Tax Collected</h5>
+                <h2>Rp {{ number_format($tax_collected, 0, ',', '.') }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Tax Transactions</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Transaction ID</th>
+                        <th>Tax Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($tax_transactions as $tx)
+                    <tr>
+                        <td>{{ $tx->created_at->format('d M Y') }}</td>
+                        <td>#{{ $tx->id }}</td>
+                        <td>Rp {{ number_format($tx->tax, 0, ',', '.') }}</td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="3" class="text-center">No tax records found.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        {{ $tax_transactions->links() }}
+    </div>
 </div>
 @endsection

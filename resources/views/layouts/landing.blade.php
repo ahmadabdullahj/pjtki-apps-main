@@ -39,15 +39,11 @@
         </div>
     </main>
 
-    <!-- Footer (Optional, can be added later) -->
-    <footer class="bg-white border-t border-gray-200 py-8 mt-auto">
-        <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
-            &copy; {{ date('Y') }} {{ config('app.name', 'PJTKI') }}. All rights reserved.
-        </div>
-    </footer>
+<!-- FOOTER -->
+@include('layouts.footer')
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
     @stack('scripts')
 </body>

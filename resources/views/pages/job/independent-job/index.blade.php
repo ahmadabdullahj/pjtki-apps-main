@@ -1,142 +1,9 @@
-<x-app-layout title="Lowongan Mandiri Luar Negeri">
+@extends('layouts.landing')
+
+@section('title', 'Lowongan Mandiri Luar Negeri')
+
+@section('content')
     @php
-    // Mock data that simulates API response
-    $jobListings = [
-        [
-            'id' => 1,
-            'title' => 'Senior Software Engineer',
-            'company' => 'Tech Solutions Inc.',
-            'location' => 'Tokyo, Jepang',
-            'status' => [
-                'type' => 'on-site',
-                'label' => 'On-site',
-                'color' => 'blue'
-            ],
-            'description' => 'Perusahaan teknologi di Jepang mencari Software Engineer berpengalaman untuk mengembangkan sistem backend. Harus menguasai Node.js, Python, dan memiliki pengalaman dengan sistem cloud. Bekerja dalam tim internasional.',
-            'requirements' => [
-                ['icon' => 'fas fa-briefcase', 'text' => 'Min. 5 tahun'],
-                ['icon' => 'fas fa-graduation-cap', 'text' => 'S1 Informatika'],
-                ['icon' => 'fas fa-code', 'text' => 'Node.js'],
-                ['icon' => 'fas fa-code', 'text' => 'Python']
-            ],
-            'job_type' => 'Full-time',
-            'salary' => '¥500,000 - ¥600,000/bulan',
-            'company_initial' => 'T'
-        ],
-        [
-            'id' => 2,
-            'title' => 'Front-end Developer',
-            'company' => 'Singtech Pte Ltd',
-            'location' => 'Singapura',
-            'status' => [
-                'type' => 'remote',
-                'label' => 'Remote',
-                'color' => 'green'
-            ],
-            'description' => 'Perusahaan teknologi di Singapura mencari Front-end Developer untuk membangun antarmuka web yang responsif dan ramah pengguna. Harus menguasai React, TypeScript, dan memiliki pemahaman yang baik tentang desain UI/UX.',
-            'requirements' => [
-                ['icon' => 'fas fa-briefcase', 'text' => 'Min. 3 tahun'],
-                ['icon' => 'fas fa-code', 'text' => 'React'],
-                ['icon' => 'fas fa-code', 'text' => 'TypeScript'],
-                ['icon' => 'fas fa-code', 'text' => 'UI/UX']
-            ],
-            'job_type' => 'Full-time',
-            'salary' => 'SGD 5,000 - SGD 7,000/bulan',
-            'company_initial' => 'S'
-        ],
-        [
-            'id' => 3,
-            'title' => 'UX/UI Designer',
-            'company' => 'KoreaDesign Co. Ltd',
-            'location' => 'Seoul, Korea Selatan',
-            'status' => [
-                'type' => 'on-site',
-                'label' => 'On-site',
-                'color' => 'blue'
-            ],
-            'description' => 'Perusahaan desain di Korea Selatan mencari UX/UI Designer untuk merancang antarmuka aplikasi mobile. Kandidat harus memiliki portofolio yang kuat dan pengalaman dalam merancang produk digital.',
-            'requirements' => [
-                ['icon' => 'fas fa-briefcase', 'text' => 'Min. 2 tahun'],
-                ['icon' => 'fas fa-graduation-cap', 'text' => 'S1 Desain'],
-                ['icon' => 'fas fa-palette', 'text' => 'UI/UX'],
-                ['icon' => 'fas fa-mobile-alt', 'text' => 'Mobile Design']
-            ],
-            'job_type' => 'Full-time',
-            'salary' => '₩3,000,000 - ₩4,000,000/bulan',
-            'company_initial' => 'K'
-        ],
-        [
-            'id' => 4,
-            'title' => 'DevOps Engineer',
-            'company' => 'Australia Cloud Solutions',
-            'location' => 'Sydney, Australia',
-            'status' => [
-                'type' => 'remote',
-                'label' => 'Remote',
-                'color' => 'green'
-            ],
-            'description' => 'Perusahaan cloud di Australia mencari DevOps Engineer untuk mengelola infrastruktur cloud dan otomatisasi deployment. Harus memiliki pengalaman dengan AWS, Docker, dan Kubernetes.',
-            'requirements' => [
-                ['icon' => 'fas fa-briefcase', 'text' => 'Min. 4 tahun'],
-                ['icon' => 'fas fa-cloud', 'text' => 'AWS/Azure'],
-                ['icon' => 'fas fa-code', 'text' => 'Docker'],
-                ['icon' => 'fas fa-code', 'text' => 'Kubernetes']
-            ],
-            'job_type' => 'Full-time',
-            'salary' => 'AUD 110,000 - AUD 130,000/tahun',
-            'company_initial' => 'A'
-        ]
-    ];
-
-    // Filter options
-    $filterOptions = [
-        'countries' => [
-            ['value' => 'japan', 'label' => 'Jepang'],
-            ['value' => 'singapore', 'label' => 'Singapura'],
-            ['value' => 'korea', 'label' => 'Korea Selatan'],
-            ['value' => 'australia', 'label' => 'Australia'],
-            ['value' => 'malaysia', 'label' => 'Malaysia'],
-            ['value' => 'taiwan', 'label' => 'Taiwan'],
-            ['value' => 'other', 'label' => 'Lainnya']
-        ],
-        'industries' => [
-            ['value' => 'it', 'label' => 'IT & Software'],
-            ['value' => 'manufacturing', 'label' => 'Manufaktur'],
-            ['value' => 'healthcare', 'label' => 'Kesehatan'],
-            ['value' => 'hospitality', 'label' => 'Perhotelan'],
-            ['value' => 'engineering', 'label' => 'Teknik'],
-            ['value' => 'education', 'label' => 'Pendidikan'],
-            ['value' => 'other', 'label' => 'Lainnya']
-        ],
-        'jobTypes' => [
-            ['value' => 'fulltime', 'label' => 'Full-time'],
-            ['value' => 'parttime', 'label' => 'Part-time'],
-            ['value' => 'contract', 'label' => 'Kontrak'],
-            ['value' => 'freelance', 'label' => 'Freelance'],
-            ['value' => 'internship', 'label' => 'Magang']
-        ],
-        'jobStatus' => [
-            ['value' => 'on-site', 'label' => 'On-site'],
-            ['value' => 'remote', 'label' => 'Remote'],
-            ['value' => 'talent-pool', 'label' => 'Talent Pool']
-        ]
-    ];
-
-    // Pagination data
-    $pagination = [
-        'currentPage' => 1,
-        'totalPages' => 8,
-        'totalItems' => 156,
-        'perPage' => 24,
-        'showing' => 5
-    ];
-
-    // Active filters (for demo purposes)
-    $activeFilters = [
-        ['type' => 'country', 'value' => 'Jepang'],
-        ['type' => 'industry', 'value' => 'IT & Software']
-    ];
-    
     // Colors for company initial placeholders (for consistent coloring)
     $initialColors = [
         'A' => 'bg-blue-100 text-blue-600',
@@ -166,6 +33,42 @@
         'Y' => 'bg-indigo-100 text-indigo-600',
         'Z' => 'bg-pink-100 text-pink-600',
     ];
+
+    // Fallback if not passed
+    if (!isset($jobListings)) {
+        $jobListings = collect([]);
+    }
+    
+    // Filter options - Default if not provided
+    if (!isset($filterOptions)) {
+        $filterOptions = [
+            'countries' => [
+                ['value' => 'japan', 'label' => 'Jepang'],
+                ['value' => 'singapore', 'label' => 'Singapura'],
+                ['value' => 'korea', 'label' => 'Korea Selatan'],
+                ['value' => 'australia', 'label' => 'Australia'],
+                ['value' => 'malaysia', 'label' => 'Malaysia'],
+                ['value' => 'taiwan', 'label' => 'Taiwan'],
+                ['value' => 'other', 'label' => 'Lainnya']
+            ],
+            'industries' => [
+                ['value' => 'it', 'label' => 'IT & Software'],
+                ['value' => 'manufacturing', 'label' => 'Manufaktur'],
+                ['value' => 'healthcare', 'label' => 'Kesehatan'],
+                ['value' => 'hospitality', 'label' => 'Perhotelan'],
+                ['value' => 'engineering', 'label' => 'Teknik'],
+                ['value' => 'education', 'label' => 'Pendidikan'],
+                ['value' => 'other', 'label' => 'Lainnya']
+            ],
+            'jobStatus' => [
+                ['value' => 'on-site', 'label' => 'On-site'],
+                ['value' => 'remote', 'label' => 'Remote'],
+                ['value' => 'talent-pool', 'label' => 'Talent Pool']
+            ]
+        ];
+    }
+    
+    $activeFilters = []; // Initialize empty
     @endphp
 
     <!-- Main Container with proper padding for mobile -->
@@ -317,7 +220,7 @@
                     <div class="flex-grow">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <h3 class="text-base sm:text-lg font-bold text-gray-800 hover:text-green-600 transition-colors">
-                                <a href="{{ route('jobs.open-applications', ['id' => 1]) }}">Talent Pool Internasional</a>
+                                <a href="#">Talent Pool Internasional</a>
                             </h3>
                             <span class="inline-block px-3 py-1 bg-yellow-50 text-yellow-600 rounded-full text-xs font-medium">
                                 Talent Pool
@@ -332,7 +235,7 @@
                             <div class="text-xs sm:text-sm text-gray-500 mb-3 sm:mb-0">
                                 Profil Anda akan dipertimbangkan sesuai kebutuhan perusahaan
                             </div>
-                            <a href="{{ route('jobs.open-applications', ['id' => 1]) }}" class="inline-flex items-center justify-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors">
+                            <a href="#" class="inline-flex items-center justify-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors">
                                 Daftar Sekarang
                             </a>
                         </div>
@@ -344,7 +247,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
                 <h2 class="text-lg sm:text-xl font-bold text-gray-800">Lowongan Mandiri Luar Negeri</h2>
                 <div class="text-xs sm:text-sm text-gray-500">
-                    Menampilkan <span class="font-medium">{{ $pagination['showing'] }}</span> dari <span class="font-medium">{{ $pagination['totalItems'] }}</span> lowongan
+                    Menampilkan <span class="font-medium">{{ $jobListings->count() }}</span> dari <span class="font-medium">{{ $jobListings->total() }}</span> lowongan
                 </div>
             </div>
             
@@ -366,14 +269,23 @@
             
             <!-- Job Listings -->
             <div class="space-y-4">
-                @foreach($jobListings as $job)
+                @forelse($jobListings as $job)
+                @php
+                    $companyInitial = substr($job->company ?? 'C', 0, 1);
+                    $bgColor = $initialColors[$companyInitial] ?? 'bg-gray-100 text-gray-600';
+                    $statusLabel = $job->contract_type ?? 'Full-time';
+                    $statusClass = 'bg-blue-50 text-blue-600';
+                    if(str_contains(strtolower($statusLabel), 'remote')) {
+                         $statusClass = 'bg-green-50 text-green-600';
+                    }
+                @endphp
                 <!-- Job Card -->
                 <div class="bg-white rounded-xl p-4 sm:p-6 border border-gray-100 hover:border-blue-200 hover:shadow-md transition-all">
                     <div class="flex flex-col sm:flex-row">
                         <!-- Company Logo/Initial -->
                         <div class="flex-shrink-0 mb-4 sm:mb-0 sm:mr-5">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full {{ $initialColors[$job['company_initial']] }} flex items-center justify-center font-bold text-lg">
-                                {{ $job['company_initial'] }}
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full {{ $bgColor }} flex items-center justify-center font-bold text-lg">
+                                {{ $companyInitial }}
                             </div>
                         </div>
                         
@@ -382,40 +294,39 @@
                             <div class="flex flex-col mb-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                                     <h3 class="text-base sm:text-lg font-bold text-gray-800 hover:text-blue-600 transition-colors">
-                                        <a href="{{ route('jobs.independent.detail', ['id' => $job['id']]) }}">{{ $job['title'] }}</a>
+                                        <a href="{{ route('jobs.show', $job->id) }}">{{ $job->title }}</a>
                                     </h3>
                                     
-                                    <span class="inline-block px-3 py-1 rounded-full text-xs font-medium
-                                    {{ $job['status']['type'] == 'remote' ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600' }}">
-                                        {{ $job['status']['label'] }}
+                                    <span class="inline-block px-3 py-1 rounded-full text-xs font-medium {{ $statusClass }}">
+                                        {{ $statusLabel }}
                                     </span>
                                 </div>
                                 
                                 <div class="flex flex-wrap items-center text-gray-600 text-xs sm:text-sm mb-2 gap-y-1 gap-x-4">
                                     <span class="flex items-center">
                                         <i class="fas fa-building mr-1.5 text-gray-400"></i>
-                                        {{ $job['company'] }}
+                                        {{ $job->company }}
                                     </span>
                                     <span class="flex items-center">
                                         <i class="fas fa-map-marker-alt mr-1.5 text-gray-400"></i>
-                                        {{ $job['location'] }}
+                                        {{ $job->countryRef->name ?? $job->country ?? 'Unknown' }}
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fas fa-money-bill-wave mr-1.5 text-gray-400"></i>
+                                        {{ number_format($job->salary, 0, ',', '.') }}
                                     </span>
                                 </div>
                             </div>
                             
                             <!-- Job Description Preview -->
                             <p class="text-gray-600 text-xs sm:text-sm mb-3 line-clamp-2">
-                                {{ $job['description'] }}
+                                {{ Str::limit($job->description, 150) }}
                             </p>
                             
-                            <!-- Requirements -->
+                            <!-- Requirements (Simplified) -->
                             <div class="mb-3">
                                 <div class="flex flex-wrap gap-1.5">
-                                    @foreach($job['requirements'] as $requirement)
-                                    <span class="px-2 py-1 bg-gray-50 text-gray-600 rounded-full text-xs">
-                                        <i class="{{ $requirement['icon'] }} mr-1"></i> {{ $requirement['text'] }}
-                                    </span>
-                                    @endforeach
+                                   <!-- Dynamic requirements can be added here later -->
                                 </div>
                             </div>
                             
@@ -424,18 +335,14 @@
                                 <div class="flex flex-wrap items-center text-xs sm:text-sm text-gray-500 mb-3 sm:mb-0 gap-y-1 gap-x-4">
                                     <span class="flex items-center">
                                         <i class="fas fa-clock mr-1.5 text-gray-400"></i>
-                                        {{ $job['job_type'] }}
-                                    </span>
-                                    <span class="flex items-center">
-                                        <i class="fas fa-money-bill-wave mr-1.5 text-gray-400"></i>
-                                        {{ $job['salary'] }}
+                                        {{ $job->created_at->diffForHumans() }}
                                     </span>
                                 </div>
                                 <div class="flex space-x-3 justify-end">
                                     <button class="inline-flex items-center justify-center p-3 w-9 h-9 border border-gray-200 rounded-full text-gray-400 hover:bg-gray-50 transition-colors">
                                         <i class="far fa-bookmark"></i>
                                     </button>
-                                    <a href="{{ route('jobs.independent.detail', ['id' => $job['id']]) }}" class="w-full inline-flex justify-center items-center bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full text-sm font-medium transition-colors shadow-sm">
+                                    <a href="{{ route('jobs.show', $job->id) }}" class="w-full inline-flex justify-center items-center bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full text-sm font-medium transition-colors shadow-sm">
                                         Lihat Detail
                                     </a>
                                 </div>
@@ -443,33 +350,16 @@
                         </div>
                     </div>
                 </div>
-                @endforeach
+                @empty
+                <div class="text-center py-10">
+                    <p class="text-gray-500">Belum ada lowongan tersedia saat ini.</p>
+                </div>
+                @endforelse
             </div>
             
             <!-- Pagination -->
             <div class="mt-6 flex justify-center">
-                <nav class="flex items-center space-x-1">
-                    <a href="#" class="inline-flex items-center px-2 sm:px-3 py-1 sm:py-2 border border-gray-300 text-xs sm:text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                        <i class="fas fa-chevron-left mr-1 sm:mr-2"></i> Prev
-                    </a>
-                    
-                    @for($i = 1; $i <= min(3, $pagination['totalPages']); $i++)
-                    <a href="#" class="inline-flex items-center px-2 sm:px-3 py-1 sm:py-2 border {{ $i == $pagination['currentPage'] ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50' }} text-xs sm:text-sm font-medium rounded-md">
-                        {{ $i }}
-                    </a>
-                    @endfor
-                    
-                    @if($pagination['totalPages'] > 3)
-                    <span class="px-1 sm:px-2 text-gray-500">...</span>
-                    <a href="#" class="inline-flex items-center px-2 sm:px-3 py-1 sm:py-2 border border-gray-300 text-xs sm:text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                        {{ $pagination['totalPages'] }}
-                    </a>
-                    @endif
-                    
-                    <a href="#" class="inline-flex items-center px-2 sm:px-3 py-1 sm:py-2 border border-gray-300 text-xs sm:text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                        Next <i class="fas fa-chevron-right ml-1 sm:ml-2"></i>
-                    </a>
-                </nav>
+                {{ $jobListings->links() }}
             </div>
         </div>
     </div>
@@ -485,4 +375,4 @@
             });
         });
     </script>
-</x-app-layout>
+@endsection

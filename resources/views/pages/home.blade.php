@@ -3,41 +3,66 @@
 @section('title', 'Home')
 
 @section('content')
-    <!-- Menu Grid -->
-    <div class="row g-4 mb-5">
-        @foreach([
-            ['icon' => 'fas fa-briefcase', 'color' => 'primary', 'label' => 'Job Offer', 'route' => 'jobs.index'],
-            ['icon' => 'fas fa-user-tie', 'color' => 'success', 'label' => 'Job Mandiri', 'route' => 'jobs.index'],
-            ['icon' => 'fas fa-graduation-cap', 'color' => 'warning', 'label' => 'Pelatihan Kerja', 'route' => 'trainings.index'],
-            ['icon' => 'fas fa-file-alt', 'color' => 'info', 'label' => 'Pengurusan Dokumen', 'route' => 'document-processing'],
-            ['icon' => 'fas fa-money-bill-wave', 'color' => 'danger', 'label' => 'Penukaran Mata Uang', 'route' => 'currency-exchange'],
-            ['icon' => 'fas fa-chalkboard-teacher', 'color' => 'secondary', 'label' => 'Info Seminar', 'route' => 'seminar-info']
-        ] as $menu)
-            <div class="col-6 col-md-4 col-lg-2">
-                @auth
-                    <!-- Jika user login, tampilkan menu normal -->
-                    <a href="{{ route($menu['route']) }}" class="card text-center text-decoration-none h-100 border-0 shadow-sm hover-shadow transition">
-                        <div class="card-body">
-                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
-                                <i class="{{ $menu['icon'] }} text-{{ $menu['color'] }} fs-3"></i>
+    <!-- Menu Grid - Only visible for logged in users -->
+    @auth
+    <div class="mb-4">
+        <h5 class="fw-bold text-dark mb-4">Menu Utama</h5>
+        <div class="row g-4">
+            
+            {{-- MENU FOR CANDIDATES / USERS --}}
+            @if(Auth::user()->role == 'candidate')
+                @foreach([
+                    ['icon' => 'fas fa-briefcase', 'color' => 'primary', 'label' => 'Lowongan Kerja', 'route' => 'candidate.jobs'],
+                    ['icon' => 'fas fa-user-tie', 'color' => 'success', 'label' => 'Job Mandiri', 'route' => 'candidate.independent-jobs'],
+                    ['icon' => 'fas fa-graduation-cap', 'color' => 'warning', 'label' => 'Pelatihan Saya', 'route' => 'candidate.trainings'],
+                    ['icon' => 'fas fa-file-alt', 'color' => 'info', 'label' => 'Dokumen Saya', 'route' => 'candidate.documents'],
+                    ['icon' => 'fas fa-file-signature', 'color' => 'secondary', 'label' => 'Lamaran Saya', 'route' => 'candidate.applications'],
+                    ['icon' => 'fas fa-user-circle', 'color' => 'danger', 'label' => 'Profil Saya', 'route' => 'candidate.profile']
+                ] as $menu)
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a href="{{ Route::has($menu['route']) ? route($menu['route']) : '#' }}" class="card text-center text-decoration-none h-100 border-0 shadow-sm hover-shadow transition">
+                            <div class="card-body py-4">
+                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                                    <i class="{{ $menu['icon'] }} text-{{ $menu['color'] }} fs-2"></i>
+                                </div>
+                                <h6 class="card-title text-dark mb-0 fw-bold">{{ $menu['label'] }}</h6>
                             </div>
-                            <h6 class="card-title text-dark mb-0 small">{{ $menu['label'] }}</h6>
-                        </div>
-                    </a>
-                @else
-                    <!-- Jika user belum login, arahkan ke login page dengan pesan -->
-                    <a href="{{ route('login') }}" onclick="return confirm('Silakan login terlebih dahulu untuk mengakses fitur ini')" class="card text-center text-decoration-none h-100 border-0 shadow-sm hover-shadow transition">
-                        <div class="card-body">
-                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
-                                <i class="{{ $menu['icon'] }} text-{{ $menu['color'] }} fs-3"></i>
+                        </a>
+                    </div>
+                @endforeach
+
+            {{-- MENU FOR MITRA AGENCY --}}
+            @elseif(Auth::user()->role == 'agency_partner')
+                @foreach([
+                    ['icon' => 'fas fa-id-card', 'color' => 'primary', 'label' => 'Peserta Masuk', 'route' => 'agency.candidates.index'],
+                    ['icon' => 'fas fa-plane-departure', 'color' => 'success', 'label' => 'Peserta Terbang', 'route' => 'agency.candidates.flown'],
+                    ['icon' => 'fas fa-tasks', 'color' => 'info', 'label' => 'Peserta Proses', 'route' => 'agency.candidates.process'],
+                    ['icon' => 'fas fa-users', 'color' => 'warning', 'label' => 'Total Mitra bergabung', 'route' => 'agency.partners'],
+                    ['icon' => 'fas fa-building', 'color' => 'secondary', 'label' => 'Profil Agensi', 'route' => 'agency.profile'],
+                    ['icon' => 'fas fa-wallet', 'color' => 'danger', 'label' => 'Keuangan', 'route' => 'agency.finance']
+                ] as $menu)
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a href="{{ Route::has($menu['route']) ? route($menu['route']) : '#' }}" class="card text-center text-decoration-none h-100 border-0 shadow-sm hover-shadow transition">
+                            <div class="card-body py-4">
+                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                                    <i class="{{ $menu['icon'] }} text-{{ $menu['color'] }} fs-2"></i>
+                                </div>
+                                <h6 class="card-title text-dark mb-0 fw-bold">{{ $menu['label'] }}</h6>
                             </div>
-                            <h6 class="card-title text-dark mb-0 small">{{ $menu['label'] }}</h6>
-                        </div>
-                    </a>
-                @endauth
-            </div>
-        @endforeach
+                        </a>
+                    </div>
+                @endforeach
+            
+            {{-- DEFAULT FALLBACK --}}
+            @else
+                 <div class="col-12">
+                    <div class="alert alert-info">Menu belum tersedia untuk role ini.</div>
+                 </div>
+            @endif
+
+        </div>
     </div>
+    @endauth
 
     <!-- Hero Section with Auth CTA -->
     <div class="row g-4 mb-5">
@@ -45,7 +70,7 @@
         <div class="col-lg-6">
             <div class="card border-0 text-white overflow-hidden h-100 shadow" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
                 <div class="card-body p-4 position-relative z-1">
-                    <h3 class="fw-bold mb-3">Temukan Karir Impian Anda di Luar Negeri</h3>
+                    <h3 cla>Temukan Karir Impian Anda di Luar Negeri</h3>
                     <p class="mb-4 text-light opacity-75">Kami membantu ribuan tenaga kerja Indonesia meraih kesuksesan di berbagai negara.</p>
                     @auth
                         <a href="{{ route('jobs.index') }}" class="btn btn-light text-primary rounded-pill px-4 fw-bold">
@@ -231,4 +256,5 @@
             }
         }
     </style>
+
 @endsection

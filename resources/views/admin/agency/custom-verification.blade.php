@@ -1,26 +1,54 @@
 @extends('layouts.app')
 
-@section('title', 'Custom Verification')
+@section('title', 'Custom Verifikasi')
 
 @section('content')
-<div class="page-header d-flex align-items-center justify-content-between">
-    <div>
-        <h1>Custom Verification</h1>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('admin.agency.dashboard') }}">Agency Manager</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Custom Verification</li>
-            </ol>
-        </nav>
-    </div>
-    <a href="{{ route('admin.agency.dashboard') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i> Kembali</a>
+<div class="page-header">
+    <h1>Pengaturan Verifikasi Agensi</h1>
+    <p class="text-muted">Atur persyaratan dan langkah verifikasi untuk mitra agensi.</p>
 </div>
 
-<div class="card-container text-center py-5">
-    <i class="fas fa-user-check fa-4x text-info mb-3"></i>
-    <h3>Modul Custom Verification</h3>
-    <p class="text-muted">Fitur ini sedang dalam pengembangan.</p>
-    <button class="btn btn-primary mt-3" disabled>Atur Syarat Verifikasi (Coming Soon)</button>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card-container">
+            <form action="{{ route('admin.agency.custom-verification.update') }}" method="POST">
+                @csrf
+                <h5 class="mb-4">Persyaratan Dokumen</h5>
+                
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="require_license" name="settings[require_license]" checked>
+                    <label class="form-check-label" for="require_license">Wajib Upload SIP3MI (Surat Izin)</label>
+                </div>
+                
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="require_npwp" name="settings[require_npwp]" checked>
+                    <label class="form-check-label" for="require_npwp">Wajib Upload NPWP Perusahaan</label>
+                </div>
+                
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="require_akta" name="settings[require_akta]">
+                    <label class="form-check-label" for="require_akta">Wajib Upload Akta Pendirian</label>
+                </div>
+
+                <hr class="my-4">
+                
+                <h5 class="mb-4">Proses Verifikasi</h5>
+                
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="auto_verify_email" name="settings[auto_verify_email]" checked>
+                    <label class="form-check-label" for="auto_verify_email">Verifikasi Email Otomatis</label>
+                </div>
+                
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="manual_approval" name="settings[manual_approval]" checked>
+                    <label class="form-check-label" for="manual_approval">Persetujuan Manual oleh Admin</label>
+                </div>
+
+                <div class="text-end mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i> Simpan Pengaturan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 @endsection

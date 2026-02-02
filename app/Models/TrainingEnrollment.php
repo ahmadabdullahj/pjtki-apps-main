@@ -9,6 +9,8 @@ class TrainingEnrollment extends Model
 {
     use HasFactory;
 
+    protected $table = 'training_enrollments';
+
     protected $fillable = [
         'training_id',
         'candidate_id',
@@ -16,6 +18,12 @@ class TrainingEnrollment extends Model
         'current_progress',
         'payment_status'
     ];
+
+    protected $casts = [
+        'current_progress' => 'integer'
+    ];
+
+    // RELATION
 
     public function training()
     {

@@ -1,351 +1,206 @@
-<x-app-layout title="Detail Lowongan">
-    @php
-        $jobs = [
-            1 => [
-                'id' => 1,
-                'title' => 'Perawat Medis (Caregiver)',
-                'company' => 'RS Seiwa, Tokyo Jepang',
-                'location' => 'Tokyo, Jepang',
-                'closing_date' => '30 November 2023',
-                'salary' => '¥250,000 - ¥300,000/bulan',
-                'type' => 'Full-time',
-                'working_hours' => '8 jam/hari (termasuk istirahat)',
-                'experience' => 'Minimal 1 tahun',
-                'posted_date' => '15 Oktober 2023',
-                'vacancies' => '5 orang',
-                'gender' => 'Laki-laki/Perempuan',
-                'education' => 'D3 Keperawatan/Sertifikat Caregiver',
-                'max_age' => '35',
-                'contact_phone' => '021-12345678',
-                'contact_email' => 'recruitment@rseiwa.co.jp',
-                'company_address' => '1-2-3 Shinjuku, Tokyo, Jepang 160-0022',
-                'description' => '<p>Kami membutuhkan perawat medis (caregiver) untuk bekerja di rumah sakit khusus lansia di Tokyo, Jepang. Pekerjaan ini cocok untuk yang memiliki pengalaman merawat pasien lansia dan memiliki sertifikasi caregiver.</p><br>
-                                <p><strong>Tugas dan Tanggung Jawab:</strong></p>
-                                <ul class="list-disc pl-5">
-                                    <li>Merawat dan memantau kondisi pasien lansia</li>
-                                    <li>Membantu aktivitas sehari-hari pasien (makan, mandi, dll)</li>
-                                    <li>Mengawasi pemberian obat sesuai resep dokter</li>
-                                    <li>Mencatat perkembangan kondisi pasien</li>
-                                    <li>Bekerja sama dengan tim medis lainnya</li>
-                                </ul>',
-                'requirements' => '<p><strong>Kualifikasi yang dibutuhkan:</strong></p>
-                                <ul class="list-disc pl-5">
-                                    <li>Minimal D3 Keperawatan atau memiliki sertifikat caregiver</li>
-                                    <li>Pengalaman minimal 1 tahun sebagai perawat/caregiver</li>
-                                    <li>Usia maksimal 35 tahun</li>
-                                    <li>Sehat jasmani dan rohani</li>
-                                    <li>Bersedia bekerja shift (pagi/siang/malam)</li>
-                                    <li>Memiliki kemampuan bahasa Jepang dasar (JLPT N4 lebih disukai)</li>
-                                </ul>
-                                <p class="mt-4"><strong>Dokumen yang diperlukan:</strong></p>
-                                <ul class="list-disc pl-5">
-                                    <li>CV dalam bahasa Indonesia dan Inggris/Jepang</li>
-                                    <li>Fotokopi ijazah dan sertifikat</li>
-                                    <li>Paspor masih berlaku</li>
-                                    <li>Surat keterangan sehat</li>
-                                    <li>Surat keterangan kerja/pengalaman</li>
-                                </ul>',
-                'benefits' => '<p><strong>Keuntungan bekerja dengan kami:</strong></p>
-                            <ul class="list-disc pl-5">
-                                <li>Gaji kompetitif sesuai standar Jepang</li>
-                                <li>Kontrak kerja 3 tahun (dapat diperpanjang)</li>
-                                <li>Asuransi kesehatan dan tenaga kerja</li>
-                                <li>Tempat tinggal disediakan (biaya ditanggung perusahaan)</li>
-                                <li>Transportasi lokal ditanggung perusahaan</li>
-                                <li>Kesempatan pelatihan bahasa Jepang lanjutan</li>
-                                <li>Libur tahunan sesuai ketentuan Jepang</li>
-                            </ul>',
-                'country' => 'Jepang',
-                'country_code' => 'jp'
-            ],
-            2 => [
-                'id' => 2,
-                'title' => 'Teknisi IT',
-                'company' => 'Samsung Electronics',
-                'location' => 'Seoul, Korea Selatan',
-                'closing_date' => '10 Desember 2023',
-                'salary' => '₩2,500,000 - ₩3,000,000/bulan',
-                'type' => 'Kontrak',
-                'working_hours' => '9 jam/hari',
-                'experience' => 'Minimal 2 tahun',
-                'posted_date' => '1 November 2023',
-                'vacancies' => '3 orang',
-                'gender' => 'Laki-laki/Perempuan',
-                'education' => 'S1 Teknik Informatika/Ilmu Komputer',
-                'max_age' => '40',
-                'contact_phone' => '021-98765432',
-                'contact_email' => 'recruitment@samsung.co.kr',
-                'company_address' => '129 Samsung-ro, Yeongtong-gu, Suwon-si, Gyeonggi-do, Korea Selatan',
-                'description' => '<p>Kami mencari teknisi IT untuk bergabung dengan tim teknisi di Samsung Electronics, Korea Selatan.</p><br>
-                                <p><strong>Tugas dan Tanggung Jawab:</strong></p>
-                                <ul class="list-disc pl-5">
-                                    <li>Memperbaiki dan memelihara perangkat elektronik</li>
-                                    <li>Melakukan quality control produk</li>
-                                    <li>Bekerja di lini produksi elektronik</li>
-                                    <li>Mengikuti protokol keamanan dan kualitas perusahaan</li>
-                                </ul>',
-                'requirements' => '<p><strong>Kualifikasi yang dibutuhkan:</strong></p>
-                                <ul class="list-disc pl-5">
-                                    <li>Pendidikan minimal S1 Teknik Informatika/Ilmu Komputer</li>
-                                    <li>Pengalaman minimal 2 tahun di bidang terkait</li>
-                                    <li>Memahami dasar elektronika dan komputer</li>
-                                    <li>Bersedia bekerja di Korea Selatan selama 2 tahun</li>
-                                    <li>Memiliki kemampuan bahasa Korea dasar (lebih disukai)</li>
-                                </ul>
-                                <p class="mt-4"><strong>Dokumen yang diperlukan:</strong></p>
-                                <ul class="list-disc pl-5">
-                                    <li>CV dalam bahasa Inggris/Korea</li>
-                                    <li>Fotokopi ijazah dan transkrip</li>
-                                    <li>Sertifikat pelatihan terkait (jika ada)</li>
-                                    <li>Paspor masih berlaku</li>
-                                </ul>',
-                'benefits' => '<p><strong>Keuntungan bekerja dengan kami:</strong></p>
-                            <ul class="list-disc pl-5">
-                                <li>Gaji kompetitif sesuai standar Korea</li>
-                                <li>Kontrak kerja 2 tahun</li>
-                                <li>Asuransi kesehatan</li>
-                                <li>Tunjangan transportasi</li>
-                                <li>Kesempatan pelatihan bahasa Korea</li>
-                            </ul>',
-                'country' => 'Korea Selatan',
-                'country_code' => 'kr'
-            ]
-        ];
-        
-        $job = $jobs[$id] ?? null;
-    @endphp
-
-    @if($job)
-        <!-- Back Button -->
-        <div class="mb-4">
-            <a href="{{ route('jobs.index', strtolower($job['country'])) }}" class="inline-flex items-center text-blue-600 hover:text-blue-800 text-sm font-medium">
-                <i class="fas fa-arrow-left mr-2"></i> Kembali ke daftar lowongan
-            </a>
-        </div>
-
-        <!-- Job Header -->
-        <div class="bg-white rounded-xl p-6 mb-6 border border-gray-100 hover:border-gray-200 hover:shadow-xs transition-shadow">
-            <div class="flex flex-col md:flex-row md:items-start md:justify-between mb-6">
-                <div>
-                    <h1 class="text-lg font-bold mb-2">{{ $job['title'] }}</h1>
-                    <h2 class="text-gray-700 mb-3">{{ $job['company'] }}</h2>
-                    <div class="flex flex-wrap items-center text-sm text-gray-600 mb-4">
-                        <span class="flex items-center mr-4 mb-2 md:mb-0">
-                            <i class="fas fa-map-marker-alt mr-2 text-blue-600"></i>
-                            {{ $job['location'] }}
+<x-app-layout title="{{ $job->title }}">
+    <!-- Hero Section -->
+    <div class="bg-gradient-to-r from-blue-900 to-blue-800 text-white rounded-b-3xl md:rounded-3xl relative overflow-hidden mb-8">
+        <div class="absolute inset-0 bg-pattern opacity-10"></div>
+        <div class="relative z-10 px-6 py-10 md:py-16 max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row gap-8 items-start">
+                <div class="w-20 h-20 md:w-24 md:h-24 bg-white rounded-2xl flex items-center justify-center text-blue-600 font-bold text-3xl shadow-lg shrink-0">
+                    {{ substr($job->company, 0, 1) }}
+                </div>
+                <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                        <span class="bg-blue-600/50 backdrop-blur-sm border border-blue-400/30 text-white px-3 py-1 rounded-full text-sm font-medium">
+                            {{ $job->contract_type }}
                         </span>
-                        <span class="flex items-center">
-                            <i class="fas fa-clock mr-2 text-blue-600"></i>
-                            Ditutup pada {{ $job['closing_date'] }}
+                        <span class="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-medium flex items-center">
+                            <i class="fas fa-map-marker-alt mr-2"></i> {{ $job->location ?? $job->country }}
                         </span>
                     </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-gray-50 rounded-lg p-3 transition-all border border-gray-100">
-                    <h3 class="text-xs text-gray-500 mb-1">Gaji</h3>
-                    <p class="font-medium text-gray-700 text-sm">{{ $job['salary'] }}</p>
-                </div>
-                <div class="bg-gray-50 rounded-lg p-3 transition-all border border-gray-100">
-                    <h3 class="text-xs text-gray-500 mb-1">Jenis Pekerjaan</h3>
-                    <p class="font-medium text-gray-700 text-sm">{{ $job['type'] }}</p>
-                </div>
-                <div class="bg-gray-50 rounded-lg p-3 transition-all border border-gray-100">
-                    <h3 class="text-xs text-gray-500 mb-1">Jam Kerja</h3>
-                    <p class="font-medium text-gray-700 text-sm">{{ $job['working_hours'] }}</p>
-                </div>
-                <div class="bg-gray-50 rounded-lg p-3 transition-all border border-gray-100">
-                    <h3 class="text-xs text-gray-500 mb-1">Pengalaman</h3>
-                    <p class="font-medium text-gray-700 text-sm">{{ $job['experience'] }}</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Job Content -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Main Content -->
-            <div class="lg:col-span-2 space-y-6">
-                <div class="bg-white rounded-xl p-6 border border-gray-100 hover:border-gray-200 hover:shadow-xs transition-shadow">
-                    <h2 class="text-lg font-bold mb-4 text-gray-800">Deskripsi Pekerjaan</h2>
-                    <div class="text-gray-600 text-sm">
-                        {!! $job['description'] !!}
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl p-6 border border-gray-100 hover:border-gray-200 hover:shadow-xs transition-shadow">
-                    <h2 class="text-lg font-bold mb-4 text-gray-800">Persyaratan</h2>
-                    <div class="text-gray-600 text-sm">
-                        {!! $job['requirements'] !!}
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl p-6 border border-gray-100 hover:border-gray-200 hover:shadow-xs transition-shadow">
-                    <h2 class="text-lg font-bold mb-4 text-gray-800">Benefit</h2>
-                    <div class="text-gray-600 text-sm">
-                        {!! $job['benefits'] !!}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sidebar -->
-            <div>
-                <div class="bg-white rounded-xl p-6 border border-gray-100 hover:border-gray-200 hover:shadow-xs transition-shadow sticky top-6">
-                    <h2 class="text-lg font-bold mb-4 text-gray-800">Ringkasan</h2>
+                    <h1 class="text-3xl md:text-4xl font-bold mb-2">{{ $job->title }}</h1>
+                    <div class="text-xl text-blue-100 mb-6">{{ $job->company }}</div>
                     
-                    <div class="space-y-4 text-sm">
+                    <div class="flex flex-wrap gap-4 md:gap-8 border-t border-white/10 pt-6 mt-2">
                         <div>
-                            <h3 class="text-xs text-gray-500 mb-1">Dibuka pada</h3>
-                            <p class="font-medium text-gray-700">{{ $job['posted_date'] }}</p>
+                            <div class="text-blue-200 text-sm mb-1">Gaji Ditawarkan</div>
+                            <div class="font-bold text-lg md:text-xl">
+                                {{ number_format($job->salary, 0, ',', '.') }} <span class="text-sm font-normal text-blue-200">/bulan</span>
+                            </div>
                         </div>
                         <div>
-                            <h3 class="text-xs text-gray-500 mb-1">Ditutup pada</h3>
-                            <p class="font-medium text-gray-700">{{ $job['closing_date'] }}</p>
+                            <div class="text-blue-200 text-sm mb-1">Batas Pendaftaran</div>
+                            <div class="font-bold text-lg md:text-xl">
+                                {{ $job->deadline ? $job->deadline->format('d M Y') : 'Segera' }}
+                            </div>
                         </div>
                         <div>
-                            <h3 class="text-xs text-gray-500 mb-1">Jumlah Dibutuhkan</h3>
-                            <p class="font-medium text-gray-700">{{ $job['vacancies'] }} orang</p>
-                        </div>
-                        <div>
-                            <h3 class="text-xs text-gray-500 mb-1">Jenis Kelamin</h3>
-                            <p class="font-medium text-gray-700">{{ $job['gender'] }}</p>
-                        </div>
-                        <div>
-                            <h3 class="text-xs text-gray-500 mb-1">Pendidikan Minimal</h3>
-                            <p class="font-medium text-gray-700">{{ $job['education'] }}</p>
-                        </div>
-                        <div>
-                            <h3 class="text-xs text-gray-500 mb-1">Usia Maksimal</h3>
-                            <p class="font-medium text-gray-700">{{ $job['max_age'] }} tahun</p>
+                            <div class="text-blue-200 text-sm mb-1">Kuota Tersedia</div>
+                            <div class="font-bold text-lg md:text-xl">{{ $job->quota ?? 'Banyak' }} Orang</div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Decorative blob -->
+        <div class="absolute top-0 right-0 -mt-20 -mr-20 w-96 h-96 bg-blue-600/30 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 -mb-20 -ml-20 w-80 h-80 bg-purple-600/30 rounded-full blur-3xl"></div>
+    </div>
 
-                    <div class="mt-6 pt-6 border-t border-gray-100">
-                        <h2 class="text-lg font-bold mb-4 text-gray-800">Kontak</h2>
-                        <div class="space-y-4 text-sm">
-                            <div class="flex items-start">
-                                <i class="fas fa-phone-alt mt-1 mr-3 text-blue-600 text-sm"></i>
-                                <div>
-                                    <h3 class="text-xs text-gray-500">Telepon</h3>
-                                    <p class="font-medium text-gray-700">{{ $job['contact_phone'] }}</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start">
-                                <i class="fas fa-envelope mt-1 mr-3 text-blue-600 text-sm"></i>
-                                <div>
-                                    <h3 class="text-xs text-gray-500">Email</h3>
-                                    <p class="font-medium text-gray-700">{{ $job['contact_email'] }}</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start">
-                                <i class="fas fa-map-marker-alt mt-1 mr-3 text-blue-600 text-sm"></i>
-                                <div>
-                                    <h3 class="text-xs text-gray-500">Alamat Perusahaan</h3>
-                                    <p class="font-medium text-gray-700">{{ $job['company_address'] }}</p>
-                                </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- Deskripsi Pekerjaan -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
+                <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-file-alt text-blue-600 mr-3"></i> Deskripsi Pekerjaan
+                </h2>
+                <div class="prose max-w-none text-gray-600">
+                    {!! $job->description !!}
+                </div>
+            </div>
+
+            <!-- Persyaratan -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100">
+                <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-list-check text-blue-600 mr-3"></i> Persyaratan & Kualifikasi
+                </h2>
+                <div class="prose max-w-none text-gray-600">
+                    {!! $job->requirements !!}
+                </div>
+            </div>
+
+            <!-- Application Button Mobile -->
+            <div class="block lg:hidden sticky bottom-4 z-20">
+                <a href="{{ route('login') }}" class="block w-full bg-blue-600 text-white text-center font-bold py-4 rounded-xl shadow-lg hover:bg-blue-700 transition-all">
+                    Lamar Sekarang
+                </a>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-1 space-y-6">
+            <!-- Job Overview Card -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <h3 class="font-bold text-gray-900 mb-4">Informasi Tambahan</h3>
+                <div class="space-y-4">
+                    <div class="flex items-start">
+                        <div class="w-8 mt-1 text-gray-400"><i class="fas fa-briefcase"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500 uppercase font-semibold">Tipe Kontrak</div>
+                            <div class="text-gray-800 font-medium">{{ $job->contract_type }}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="w-8 mt-1 text-gray-400"><i class="fas fa-clock"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500 uppercase font-semibold">Jam Kerja</div>
+                            <div class="text-gray-800 font-medium">{{ $job->working_hours ?? '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="w-8 mt-1 text-gray-400"><i class="fas fa-calendar-alt"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500 uppercase font-semibold">Diposting</div>
+                            <div class="text-gray-800 font-medium">{{ $job->created_at->format('d M Y') }}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="w-8 mt-1 text-gray-400"><i class="fas fa-plane"></i></div>
+                        <div>
+                            <div class="text-xs text-gray-500 uppercase font-semibold">Biaya Penerbangan</div>
+                            <div class="text-gray-800 font-medium">
+                                @if($job->flight_fee)
+                                    Ditanggung ({{ number_format($job->flight_fee, 0, ',', '.') }})
+                                @else
+                                    Hubungi Agen
+                                @endif
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <div class="mt-6 w-full">
-                        <a href="{{ route('jobs.applications', ['id' => $id]) }}" class="w-full block text-center bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-full text-sm font-medium transition-colors">
-                            <i class="fa-solid fa-paper-plane mr-1"></i> Lamar Sekarang
+                <div class="mt-8 pt-6 border-t border-gray-100">
+                    @auth
+                        <form action="{{ route('jobs.apply', $job->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="block w-full bg-blue-600 text-white text-center font-bold py-3 rounded-xl shadow-md hover:bg-blue-700 transition-all transform hover:-translate-y-1" onclick="return confirm('Apakah Anda yakin ingin melamar pekerjaan ini?')">
+                                Lamar Pekerjaan Ini
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="block w-full bg-blue-600 text-white text-center font-bold py-3 rounded-xl shadow-md hover:bg-blue-700 transition-all transform hover:-translate-y-1">
+                            Lamar Pekerjaan Ini
                         </a>
+                        <p class="text-xs text-center text-gray-500 mt-3">
+                            Anda perlu login untuk melamar
+                        </p>
+                    @endauth
+                </div>
+            </div>
+
+            <!-- Company Card -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <h3 class="font-bold text-gray-900 mb-4">Tentang Perusahaan</h3>
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-gray-500 font-bold mr-3">
+                         {{ substr($job->company, 0, 1) }}
                     </div>
+                    <div>
+                        <div class="font-bold text-gray-900">{{ $job->company }}</div>
+                        <div class="text-xs text-green-600 flex items-center">
+                            <i class="fas fa-check-circle mr-1"></i> Terverifikasi
+                        </div>
+                    </div>
+                </div>
+                
+                @if($job->agency)
+                    <div class="space-y-3 text-sm text-gray-600 mb-4">
+                        @if($job->agency->address)
+                        <div class="flex items-start">
+                            <i class="fas fa-map-marker-alt mt-1 w-5 text-gray-400"></i>
+                            <span>{{ $job->agency->address }}</span>
+                        </div>
+                        @endif
+                        @if($job->agency->user && $job->agency->user->email)
+                        <div class="flex items-center">
+                            <i class="fas fa-envelope w-5 text-gray-400"></i>
+                            <a href="mailto:{{ $job->agency->user->email }}" class="text-blue-600 hover:underline">
+                                {{ $job->agency->user->email }}
+                            </a>
+                        </div>
+                        @endif
+                        @if($job->agency->user && $job->agency->user->phone_number)
+                        <div class="flex items-center">
+                            <i class="fas fa-phone w-5 text-gray-400"></i>
+                            <span>{{ $job->agency->user->phone_number }}</span>
+                        </div>
+                        @endif
+                    </div>
+                    
+                    <a href="#" class="block w-full border border-gray-200 text-gray-700 text-center font-medium py-2 rounded-lg hover:bg-gray-50 transition-colors">
+                        Lihat Profil Perusahaan
+                    </a>
+                @endif
+            </div>
+            
+            <!-- Share -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <h3 class="font-bold text-gray-900 mb-4">Bagikan Lowongan</h3>
+                <div class="flex gap-2">
+                    <button class="flex-1 bg-blue-100 text-blue-600 py-2 rounded-lg hover:bg-blue-200 transition-colors">
+                        <i class="fab fa-facebook-f"></i>
+                    </button>
+                    <button class="flex-1 bg-green-100 text-green-600 py-2 rounded-lg hover:bg-green-200 transition-colors">
+                        <i class="fab fa-whatsapp"></i>
+                    </button>
+                    <button class="flex-1 bg-blue-50 text-blue-400 py-2 rounded-lg hover:bg-blue-100 transition-colors">
+                        <i class="fab fa-twitter"></i>
+                    </button>
+                    <button class="flex-1 bg-gray-100 text-gray-600 py-2 rounded-lg hover:bg-gray-200 transition-colors">
+                        <i class="fas fa-link"></i>
+                    </button>
                 </div>
             </div>
         </div>
-
-        <!-- Similar Jobs -->
-        <div class="mt-12">
-            <h2 class="text-2xl font-bold text-gray-800 mb-6">Lowongan Serupa</h2>
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Similar Job 1 -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow duration-300">
-                    <div class="flex items-start justify-between mb-4">
-                        <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden">
-                            <img src="https://flagcdn.com/w80/jp.png" alt="Japan flag" class="w-full h-full object-cover">
-                        </div>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            Aktif
-                        </span>
-                    </div>
-                    <h3 class="text-lg font-bold text-gray-800 mb-1">Caregiver Lansia</h3>
-                    <p class="text-blue-600 font-medium mb-3">Nursing Home Osaka, Jepang</p>
-                    <div class="flex items-center text-sm text-gray-500 mb-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        Osaka, Jepang
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm font-medium text-gray-800">¥220,000-¥280,000</span>
-                        <a href="#" class="text-blue-600 hover:text-blue-800 text-sm font-medium">Lihat Detail</a>
-                    </div>
-                </div>
-
-                <!-- Similar Job 2 -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow duration-300">
-                    <div class="flex items-start justify-between mb-4">
-                        <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden">
-                            <img src="https://flagcdn.com/w80/tw.png" alt="Taiwan flag" class="w-full h-full object-cover">
-                        </div>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            Aktif
-                        </span>
-                    </div>
-                    <h3 class="text-lg font-bold text-gray-800 mb-1">Perawat Medis</h3>
-                    <p class="text-blue-600 font-medium mb-3">RS Taipei, Taiwan</p>
-                    <div class="flex items-center text-sm text-gray-500 mb-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        Taipei, Taiwan
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm font-medium text-gray-800">NT$25,000-NT$30,000</span>
-                        <a href="#" class="text-blue-600 hover:text-blue-800 text-sm font-medium">Lihat Detail</a>
-                    </div>
-                </div>
-
-                <!-- Similar Job 3 -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow duration-300">
-                    <div class="flex items-start justify-between mb-4">
-                        <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden">
-                            <img src="https://flagcdn.com/w80/sg.png" alt="Singapore flag" class="w-full h-full object-cover">
-                        </div>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            Aktif
-                        </span>
-                    </div>
-                    <h3 class="text-lg font-bold text-gray-800 mb-1">Caregiver</h3>
-                    <p class="text-blue-600 font-medium mb-3">Elderly Care Center, Singapura</p>
-                    <div class="flex items-center text-sm text-gray-500 mb-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        Singapura
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm font-medium text-gray-800">S$1,800-S$2,200</span>
-                        <a href="#" class="text-blue-600 hover:text-blue-800 text-sm font-medium">Lihat Detail</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @else
-        <div class="bg-white rounded-xl p-8 text-center border border-gray-100 hover:border-gray-200 hover:shadow-xs transition-shadow">
-            <div class="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-600 text-3xl">
-                <i class="fas fa-exclamation-triangle"></i>
-            </div>
-            <h3 class="text-lg font-medium text-gray-700 mb-2">Lowongan tidak ditemukan</h3>
-            <p class="text-gray-500 text-sm mb-4">Lowongan yang Anda cari tidak tersedia atau sudah kadaluarsa</p>
-            <a href="{{ route('jobs.select-country') }}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full text-sm font-medium transition-colors">
-                Kembali ke Daftar Lowongan
-            </a>
-        </div>
-    @endif
+    </div>
 </x-app-layout>

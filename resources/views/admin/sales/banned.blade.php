@@ -1,26 +1,45 @@
 @extends('layouts.app')
 
-@section('title', 'Sales Banned')
+@section('title', 'Sales Partner Banned')
 
 @section('content')
-<div class="page-header d-flex align-items-center justify-content-between">
-    <div>
-        <h1>Sales Banned</h1>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('admin.sales.dashboard') }}">Sales Manager</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Banned</li>
-            </ol>
-        </nav>
-    </div>
-    <a href="{{ route('admin.sales.dashboard') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i> Kembali</a>
-</div>
+<h1 class="mb-4">Sales Partner Banned</h1>
 
-<div class="card-container text-center py-5">
-    <i class="fas fa-user-slash fa-4x text-danger mb-3"></i>
-    <h3>Daftar Sales Dibanned</h3>
-    <p class="text-muted">Fitur ini sedang dalam pengembangan.</p>
-    <button class="btn btn-primary mt-3" disabled>Kelola Banned (Coming Soon)</button>
+<div class="card">
+    <div class="card-body">
+        @if($users->isEmpty())
+            <div class="alert alert-info">Tidak ada sales partner yang dibanned.</div>
+        @else
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Email</th>
+                            <th>Perusahaan</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($users as $user)
+                        <tr>
+                            <td>{{ $user->name }}</td>
+                            <td>{{ $user->email }}</td>
+                            <td>{{ $user->salesPartner->company_name ?? '-' }}</td>
+                            <td><span class="badge bg-danger">Banned</span></td>
+                            <td>
+                                <form action="{{ route('admin.sales.banned.restore', $user->id) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button class="btn btn-sm btn-warning">Pulihkan Akun</button>
+                                </form>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
 </div>
 @endsection

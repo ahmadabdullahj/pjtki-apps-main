@@ -42,9 +42,16 @@ class AgencyController extends Controller
             'description' => 'required|string',
             'address' => 'required|string',
             'status' => 'required|in:verified,pending,rejected',
+            'logo' => 'nullable|image|max:2048',
         ]);
 
-        Agency::create($request->all());
+        $data = $request->all();
+
+        if ($request->hasFile('logo')) {
+            $data['logo'] = $request->file('logo')->store('avatars', 'public');
+        }
+
+        Agency::create($data);
 
         return redirect()->route('admin.agencies.index')->with('success', 'Agensi berhasil ditambahkan.');
     }
@@ -71,9 +78,19 @@ class AgencyController extends Controller
             'description' => 'required|string',
             'address' => 'required|string',
             'status' => 'required|in:verified,pending,rejected',
+            'logo' => 'nullable|image|max:2048',
         ]);
 
-        $agency->update($request->all());
+        $data = $request->all();
+
+        if ($request->hasFile('logo')) {
+            if ($agency->logo && \Illuminate\Support\Facades\Storage::disk('public')->exists($agency->logo)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($agency->logo);
+            }
+            $data['logo'] = $request->file('logo')->store('avatars', 'public');
+        }
+
+        $agency->update($data);
 
         return redirect()->route('admin.agencies.index')->with('success', 'Data agensi berhasil diperbarui.');
     }

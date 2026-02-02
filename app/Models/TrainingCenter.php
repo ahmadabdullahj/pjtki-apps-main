@@ -9,6 +9,8 @@ class TrainingCenter extends Model
 {
     use HasFactory;
 
+    protected $table = 'training_centers';
+
     protected $fillable = [
         'user_id',
         'institution_name',
@@ -16,8 +18,17 @@ class TrainingCenter extends Model
         'description',
         'address',
         'status',
-        'total_profit'
+        'total_profit',
+        'logo',
+        'documents'
     ];
+
+    protected $casts = [
+        'total_profit' => 'decimal:2',
+        'documents' => 'array'
+    ];
+
+    // RELATION
 
     public function owner()
     {

@@ -20,9 +20,27 @@
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card-container">
-            <form action="{{ route('admin.candidates.update', $candidate->id) }}" method="POST">
+            <form action="{{ route('admin.candidates.update', $candidate->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
+                
+                <div class="mb-4 text-center">
+                    @if($candidate->avatar)
+                        <img src="{{ asset('storage/' . $candidate->avatar) }}" alt="Avatar" class="rounded-circle mb-3" width="120" height="120" style="object-fit: cover;">
+                    @else
+                        <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center text-white mb-3" style="width: 120px; height: 120px; font-size: 40px;">
+                            {{ substr($candidate->name, 0, 1) }}
+                        </div>
+                    @endif
+                    <div class="w-50 mx-auto">
+                        <label for="avatar" class="form-label text-muted small">Ubah Foto Profil</label>
+                        <input type="file" class="form-control @error('avatar') is-invalid @enderror" id="avatar" name="avatar" accept="image/*">
+                        @error('avatar')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <label for="name" class="form-label">Nama Lengkap</label>

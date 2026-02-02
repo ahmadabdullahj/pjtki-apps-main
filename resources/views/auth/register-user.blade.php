@@ -93,6 +93,16 @@
                     </div>
                     
                     <div class="card-body p-4 p-md-5">
+                        <!-- Google Sign Up -->
+                        <div class="text-center mb-4">
+                            <a href="{{ route('auth.google') }}" class="btn btn-lg btn-danger text-white w-100">
+                                <i class="fab fa-google me-2"></i>Daftar dengan Google
+                            </a>
+                            <div class="text-center mt-3">
+                                <span class="text-muted">atau daftar manual</span>
+                            </div>
+                        </div>
+
                         <!-- Step Indicator -->
                         <div class="step-indicator">
                             <div class="step active" id="step1">
@@ -128,6 +138,12 @@
                             <div class="form-section active" id="section1">
                                 <h4 class="mb-4 text-primary"><i class="fas fa-id-card me-2"></i>Data Diri</h4>
                                 
+                                <div class="mb-3">
+                                    <label for="avatar" class="form-label">Foto Profil (Opsional)</label>
+                                    <input type="file" class="form-control" id="avatar" name="avatar" accept="image/*">
+                                    <div class="form-text">Format: JPG, PNG, GIF. Maks: 2MB</div>
+                                </div>
+
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label for="name" class="form-label">Nama Lengkap *</label>

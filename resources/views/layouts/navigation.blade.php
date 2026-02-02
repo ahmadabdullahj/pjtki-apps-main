@@ -31,13 +31,86 @@
 
                     <!-- User Info -->
                     <div class="flex items-center space-x-3">
-                        <div class="text-right">
-                            <div class="font-medium">Hi, Ahmad</div>
-                            <div class="text-xs text-blue-100">TKI ID: TKI-2023-0001</div>
+                        @auth
+                        <div class="relative" x-data="{ open: false }">
+                            <button @click="open = !open" class="flex items-center space-x-3 focus:outline-none">
+                                <div class="text-right hidden md:block">
+                                    <div class="font-medium">{{ Auth::user()->name }}</div>
+                                    <div class="text-xs text-blue-100">{{ ucfirst(Auth::user()->role) }}</div>
+                                </div>
+                                <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center border-2 border-blue-400 overflow-hidden">
+                                    @php
+                                        $avatar = Auth::user()->profile?->avatar ?? Auth::user()->avatar;
+                                        $isUrl = $avatar && (str_contains($avatar, 'http://') || str_contains($avatar, 'https://'));
+                                    @endphp
+                                    @if($avatar)
+                                        <img src="{{ $isUrl ? $avatar : asset('storage/' . $avatar) }}" alt="Profile" class="w-full h-full object-cover">
+                                    @else
+                                        <span class="font-bold text-white">{{ substr(Auth::user()->name, 0, 1) }}</span>
+                                    @endif
+                                </div>
+                            </button>
+
+                            <!-- Dropdown Menu -->
+                            <div x-show="open" @click.away="open = false"
+                                class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-100 text-gray-800"
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 transform -translate-y-4"
+                                x-transition:enter-end="opacity-100 transform translate-y-0"
+                                x-transition:leave="transition ease-in duration-150"
+                                x-transition:leave-start="opacity-100 transform translate-y-0"
+                                x-transition:leave-end="opacity-0 transform -translate-y-4">
+                                
+                                <div class="px-4 py-3 border-b border-gray-100">
+                                    <p class="text-sm font-medium text-gray-900">{{ Auth::user()->name }}</p>
+                                    <p class="text-xs text-gray-500 mt-1">{{ Auth::user()->email }}</p>
+                                </div>
+
+                                @if(Auth::user()->role === 'admin')
+                                <a href="{{ route('admin.dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                    <i class="fas fa-tachometer-alt w-5 h-5 mr-3 text-blue-500"></i> Dashboard Admin
+                                </a>
+                                @elseif(Auth::user()->role === 'mitra')
+                                <a href="{{ route('mitra.dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                    <i class="fas fa-tachometer-alt w-5 h-5 mr-3 text-blue-500"></i> Dashboard Mitra
+                                </a>
+                                @else
+                                <a href="{{ route('candidate.dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                    <i class="fas fa-tachometer-alt w-5 h-5 mr-3 text-blue-500"></i> Dashboard
+                                </a>
+                                <a href="{{ route('candidate.profile') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                    <i class="fas fa-user-circle w-5 h-5 mr-3 text-blue-500"></i> Profil Saya
+                                </a>
+                                <a href="{{ route('candidate.independent-jobs') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                    <i class="fas fa-user-tie w-5 h-5 mr-3 text-blue-500"></i> Job Mandiri
+                                </a>
+                                <a href="{{ route('candidate.trainings') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                    <i class="fas fa-graduation-cap w-5 h-5 mr-3 text-blue-500"></i> Pelatihan Saya
+                                </a>
+                                <a href="{{ route('candidate.applications') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                    <i class="fas fa-briefcase w-5 h-5 mr-3 text-blue-500"></i> Lamaran Saya
+                                </a>
+                                <a href="{{ route('candidate.documents') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                    <i class="fas fa-file-alt w-5 h-5 mr-3 text-blue-500"></i> Dokumen Saya
+                                </a>
+                                @endif
+
+                                <div class="border-t border-gray-100 mt-2 pt-2">
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                            <i class="fas fa-sign-out-alt w-5 h-5 mr-3 text-red-500"></i> Keluar
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
                         </div>
-                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
-                            <span class="font-bold text-white">A</span>
+                        @else
+                        <div class="flex items-center space-x-2">
+                            <a href="{{ route('login') }}" class="text-sm font-medium text-white hover:text-blue-100 transition">Login</a>
+                            <a href="{{ route('register') }}" class="px-4 py-2 text-sm font-medium text-blue-600 bg-white rounded-lg hover:bg-blue-50 transition">Register</a>
                         </div>
+                        @endauth
                     </div>
                 </div>
             </div>
@@ -55,13 +128,13 @@
                               inline-flex items-center px-1 pt-1 text-sm font-medium h-16 transition-colors duration-200">
                         Beranda
                     </a>
-                    <a href="{{ route('jobs.index') }}" 
+                    <a href="{{ route('jobs.select-country') }}" 
                        class="{{ request()->routeIs('jobs.*') ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-700 hover:text-blue-600 hover:border-b-2 hover:border-blue-600' }} 
                               inline-flex items-center px-1 pt-1 text-sm font-medium h-16 transition-colors duration-200">
                         Job Offer
                     </a>
-                    <a href="{{ route('job-bidder') }}" 
-                       class="{{ request()->routeIs('job-bidder') ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-700 hover:text-blue-600 hover:border-b-2 hover:border-blue-600' }} 
+                    <a href="{{ route('jobs.independent.index') }}" 
+                       class="{{ request()->routeIs('jobs.independent.*') ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-700 hover:text-blue-600 hover:border-b-2 hover:border-blue-600' }} 
                               inline-flex items-center px-1 pt-1 text-sm font-medium h-16 transition-colors duration-200">
                         Job Mandiri
                     </a>
@@ -70,11 +143,34 @@
                               inline-flex items-center px-1 pt-1 text-sm font-medium h-16 transition-colors duration-200">
                         Pelatihan
                     </a>
-                    <a href="{{ route('other') }}" 
-                       class="{{ request()->routeIs('other') ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-700 hover:text-blue-600 hover:border-b-2 hover:border-blue-600' }} 
-                              inline-flex items-center px-1 pt-1 text-sm font-medium h-16 transition-colors duration-200">
-                        Lainnya
-                    </a>
+                    <div class="relative inline-flex items-center h-16" x-data="{ open: false }">
+                        <button @click="open = !open" 
+                                class="{{ request()->routeIs('documents.*') || request()->routeIs('currency-exchanges.*') || request()->routeIs('seminars.*') ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-700 hover:text-blue-600 hover:border-b-2 hover:border-blue-600' }} 
+                                       inline-flex items-center px-1 pt-1 text-sm font-medium h-full transition-colors duration-200 focus:outline-none">
+                            Lainnya
+                            <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div x-show="open" @click.away="open = false"
+                             class="absolute left-0 top-full mt-1 w-56 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-100"
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="opacity-0 transform -translate-y-4"
+                             x-transition:enter-end="opacity-100 transform translate-y-0"
+                             x-transition:leave="transition ease-in duration-150"
+                             x-transition:leave-start="opacity-100 transform translate-y-0"
+                             x-transition:leave-end="opacity-0 transform -translate-y-4">
+                            <a href="{{ route('documents.index') }}" class="flex items-center px-5 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                <i class="fas fa-file-alt mr-3 text-blue-500"></i> Pengurusan Dokumen
+                            </a>
+                            <a href="{{ route('currency-exchanges.index') }}" class="flex items-center px-5 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                <i class="fas fa-money-bill-wave mr-3 text-blue-500"></i> Penukaran Mata Uang
+                            </a>
+                            <a href="{{ route('seminars.index') }}" class="flex items-center px-5 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                <i class="fas fa-chalkboard-teacher mr-3 text-blue-500"></i> Info Seminar
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Mobile menu button -->
@@ -107,13 +203,13 @@
                           block px-3 py-2 rounded-md text-base font-medium">
                     Beranda
                 </a>
-                <a href="{{ route('jobs.index') }}" 
+                <a href="{{ route('jobs.select-country') }}" 
                    class="{{ request()->routeIs('jobs.*') ? 'bg-blue-50 text-blue-600' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900' }} 
                           block px-3 py-2 rounded-md text-base font-medium">
                     Job Offer
                 </a>
-                <a href="{{ route('job-bidder') }}" 
-                   class="{{ request()->routeIs('job-bidder') ? 'bg-blue-50 text-blue-600' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900' }} 
+                <a href="{{ route('jobs.independent.index') }}" 
+                   class="{{ request()->routeIs('jobs.independent.*') ? 'bg-blue-50 text-blue-600' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900' }} 
                           block px-3 py-2 rounded-md text-base font-medium">
                     Job Mandiri
                 </a>

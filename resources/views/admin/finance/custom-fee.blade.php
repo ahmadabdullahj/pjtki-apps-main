@@ -1,26 +1,37 @@
 @extends('layouts.app')
 
-@section('title', 'Custom Fee Setting')
+@section('title', 'Custom Fee Divisi')
 
 @section('content')
-<div class="page-header d-flex align-items-center justify-content-between">
-    <div>
-        <h1>Custom Fee Divisi</h1>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('admin.finance.dashboard') }}">Finance Manager</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Custom Fee</li>
-            </ol>
-        </nav>
-    </div>
-    <a href="{{ route('admin.finance.dashboard') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i> Kembali</a>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Custom Fee Divisi Setting</h1>
+    <a href="{{ route('admin.finance.dashboard') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Kembali
+    </a>
 </div>
 
-<div class="card-container text-center py-5">
-    <i class="fas fa-sliders-h fa-4x text-dark mb-3"></i>
-    <h3>Modul Custom Fee Divisi</h3>
-    <p class="text-muted">Fitur ini sedang dalam pengembangan.</p>
-    <button class="btn btn-primary mt-3" disabled>Atur Fee Divisi (Coming Soon)</button>
+<div class="card">
+    <div class="card-body">
+        <form action="{{ route('admin.finance.custom-fee.update') }}" method="POST">
+            @csrf
+            
+            <div class="mb-3">
+                <label class="form-label">Sales Division Fee (%)</label>
+                <input type="number" name="settings[sales_fee_percent]" class="form-control" step="0.01" value="{{ \App\Models\SystemSetting::where('group', 'finance_fee')->where('key', 'sales_fee_percent')->value('value') }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Agency Division Fee (%)</label>
+                <input type="number" name="settings[agency_fee_percent]" class="form-control" step="0.01" value="{{ \App\Models\SystemSetting::where('group', 'finance_fee')->where('key', 'agency_fee_percent')->value('value') }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Training Division Fee (%)</label>
+                <input type="number" name="settings[training_fee_percent]" class="form-control" step="0.01" value="{{ \App\Models\SystemSetting::where('group', 'finance_fee')->where('key', 'training_fee_percent')->value('value') }}">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Fee Settings</button>
+        </form>
+    </div>
 </div>
 @endsection

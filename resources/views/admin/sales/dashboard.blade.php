@@ -64,7 +64,7 @@
                     <a href="{{ route('admin.sales.users') }}" class="card h-100 border shadow-sm text-decoration-none text-dark hover-shadow">
                         <div class="card-body text-center">
                             <i class="fas fa-user-friends fs-3 text-primary mb-3"></i>
-                            <h6>Kelola Sales User</h6>
+                            <h6>Management Sales</h6>
                         </div>
                     </a>
                 </div>
@@ -96,7 +96,7 @@
                     <a href="{{ route('admin.sales.requirements') }}" class="card h-100 border shadow-sm text-decoration-none text-dark hover-shadow">
                         <div class="card-body text-center">
                             <i class="fas fa-tasks fs-3 text-info mb-3"></i>
-                            <h6>Custom Persyaratan</h6>
+                            <h6>Custom Persyaratan Sales</h6>
                         </div>
                     </a>
                 </div>
@@ -104,7 +104,7 @@
                     <a href="{{ route('admin.sales.payout') }}" class="card h-100 border shadow-sm text-decoration-none text-dark hover-shadow">
                         <div class="card-body text-center">
                             <i class="fas fa-file-invoice-dollar fs-3 text-secondary mb-3"></i>
-                            <h6>Sistem Payout</h6>
+                            <h6>Sistem Payment Sales</h6>
                         </div>
                     </a>
                 </div>
@@ -112,7 +112,7 @@
                     <a href="{{ route('admin.sales.custom-payout') }}" class="card h-100 border shadow-sm text-decoration-none text-dark hover-shadow">
                         <div class="card-body text-center">
                             <i class="fas fa-calendar-alt fs-3 text-dark mb-3"></i>
-                            <h6>Custom Payout (Penarikan Hari)</h6>
+                            <h6>Custom Penarikan Harian Sales</h6>
                         </div>
                     </a>
                 </div>

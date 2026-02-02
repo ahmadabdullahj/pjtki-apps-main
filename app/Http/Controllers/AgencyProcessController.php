@@ -28,7 +28,7 @@ class AgencyProcessController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('agency.applications.index', compact('applications'));
+        return view('applications.agency.applications.index', compact('applications'));
     }
 
     // Show detail and process flow

@@ -23,7 +23,7 @@
             <div class="alert alert-info">
                 <i class="fas fa-info-circle me-2"></i> Pastikan User Mitra Agensi sudah dibuat sebelumnya. Form ini menghubungkan user dengan profil agensi.
             </div>
-            <form action="{{ route('admin.agencies.store') }}" method="POST">
+            <form action="{{ route('admin.agencies.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="mb-3">
                     <label for="user_id" class="form-label">User Mitra Agensi</label>
@@ -46,6 +46,16 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
+                    <div class="col-md-6">
+                        <label for="logo" class="form-label">Logo Perusahaan</label>
+                        <input type="file" class="form-control @error('logo') is-invalid @enderror" id="logo" name="logo" accept="image/*">
+                        @error('logo')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
                     <div class="col-md-6">
                         <label for="license_number" class="form-label">Nomor Lisensi (SIP3MI)</label>
                         <input type="text" class="form-control @error('license_number') is-invalid @enderror" id="license_number" name="license_number" value="{{ old('license_number') }}" required>

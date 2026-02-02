@@ -23,6 +23,9 @@ class User extends Authenticatable
         'password',
         'role',
         'status',
+        'avatar',
+        'phone',
+        'google_id',
     ];
 
     /**
@@ -44,6 +47,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -96,5 +100,10 @@ class User extends Authenticatable
         if (!$role) return false;
 
         return $role->permissions()->where('slug', $permissionSlug)->exists();
+    }
+
+    public function scopeCustom($query)
+    {
+        return $query->where('role', 'custom');
     }
 }

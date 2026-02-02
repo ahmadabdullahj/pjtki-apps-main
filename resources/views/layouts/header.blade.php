@@ -207,24 +207,54 @@
                         <a href="{{ route('admin.users.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
                             <i class="fas fa-users w-5 h-5 mr-3 text-blue-500"></i> Kelola User
                         </a>
-                        @elseif(Auth::user()->role === 'mitra')
+                        @elseif(Auth::user()->role === 'agency_partner')
                         <a href="{{ route('mitra.dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
-                            <i class="fas fa-tachometer-alt w-5 h-5 mr-3 text-blue-500"></i> Dashboard Mitra
+                            <i class="fas fa-tachometer-alt w-5 h-5 mr-3 text-blue-500"></i> Dashboard
                         </a>
-                        @if(Auth::user()->partner)
                         <a href="{{ route('mitra.profile') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
-                            <i class="fas fa-building w-5 h-5 mr-3 text-blue-500"></i> Profil Perusahaan
+                            <i class="fas fa-building w-5 h-5 mr-3 text-blue-500"></i> Profil Agency
                         </a>
-                        @endif
+                        <a href="{{ route('agency.documents') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-folder-open w-5 h-5 mr-3 text-blue-500"></i> Dokumen Agency
+                        </a>
+                        @elseif(Auth::user()->role === 'sales_partner')
+                        <a href="{{ route('mitra.dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-tachometer-alt w-5 h-5 mr-3 text-blue-500"></i> Dashboard
+                        </a>
+                        <a href="{{ route('mitra.profile') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-user-tie w-5 h-5 mr-3 text-blue-500"></i> Profil Sales
+                        </a>
+                        <a href="{{ route('sales.documents') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-folder-open w-5 h-5 mr-3 text-blue-500"></i> Dokumen Sales
+                        </a>
+                        @elseif(Auth::user()->role === 'training_partner')
+                        <a href="{{ route('mitra.dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-tachometer-alt w-5 h-5 mr-3 text-blue-500"></i> Dashboard
+                        </a>
+                        <a href="{{ route('mitra.profile') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-building w-5 h-5 mr-3 text-blue-500"></i> Profil Pelatihan
+                        </a>
+                        <a href="{{ route('mitra.documents') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-folder-open w-5 h-5 mr-3 text-blue-500"></i> Dokumentasi Lembaga Pelatihan
+                        </a>
                         @else
-                        <!-- Menu untuk user biasa -->
-                        <a href="{{ route('profile') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                        <!-- Menu untuk user biasa / candidate -->
+                        <a href="{{ route('candidate.dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-tachometer-alt w-5 h-5 mr-3 text-blue-500"></i> Dashboard
+                        </a>
+                        <a href="{{ route('candidate.profile') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
                             <i class="fas fa-user-circle w-5 h-5 mr-3 text-blue-500"></i> Profil Saya
                         </a>
-                        <a href="{{ route('applications.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                        <a href="{{ route('candidate.independent-jobs') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-user-tie w-5 h-5 mr-3 text-blue-500"></i> Job Mandiri
+                        </a>
+                        <a href="{{ route('candidate.trainings') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                            <i class="fas fa-graduation-cap w-5 h-5 mr-3 text-blue-500"></i> Pelatihan Saya
+                        </a>
+                        <a href="{{ route('candidate.applications') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
                             <i class="fas fa-briefcase w-5 h-5 mr-3 text-blue-500"></i> Lamaran Saya
                         </a>
-                        <a href="{{ route('documents.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                        <a href="{{ route('candidate.documents') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
                             <i class="fas fa-file-alt w-5 h-5 mr-3 text-blue-500"></i> Dokumen Saya
                         </a>
                         @endif
@@ -394,13 +424,13 @@
                             <p class="text-xs text-gray-500 mt-1">user@example.com</p>
                         </div>
                         <!-- Menu untuk user biasa -->
-                        <a href="{{ route('profile') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                        <a href="{{ Auth::user() && Auth::user()->role === 'candidate' ? route('candidate.profile') : route('profile') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
                             <i class="fas fa-user-circle w-5 h-5 mr-3 text-blue-500"></i> Profil Saya
                         </a>
-                        <a href="{{ route('applications.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                        <a href="{{ Auth::user() && Auth::user()->role === 'candidate' ? route('candidate.applications') : route('applications.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
                             <i class="fas fa-briefcase w-5 h-5 mr-3 text-blue-500"></i> Lamaran Saya
                         </a>
-                        <a href="{{ route('documents.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                        <a href="{{ Auth::user() && Auth::user()->role === 'candidate' ? route('candidate.documents') : route('documents.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
                             <i class="fas fa-file-alt w-5 h-5 mr-3 text-blue-500"></i> Dokumen Saya
                         </a>
                         <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">

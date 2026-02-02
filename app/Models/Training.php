@@ -11,6 +11,7 @@ class Training extends Model
 
     protected $fillable = [
         'id',
+        'training_center_id',
         'title',
         'category',
         'description',

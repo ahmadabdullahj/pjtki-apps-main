@@ -16,7 +16,13 @@ class Agency extends Model
         'description',
         'address',
         'status',
-        'total_profit'
+        'total_profit',
+        'logo',
+        'documents'
+    ];
+
+    protected $casts = [
+        'documents' => 'array',
     ];
 
     public function user()

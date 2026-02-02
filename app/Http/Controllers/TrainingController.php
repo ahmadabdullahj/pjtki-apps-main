@@ -28,7 +28,7 @@ class TrainingController extends Controller
 
         $trainings = $query->latest()->paginate(9);
 
-        return view('trainings.index', compact('trainings'));
+        return view('pages.training.skill-training', compact('trainings'));
     }
 
     /**

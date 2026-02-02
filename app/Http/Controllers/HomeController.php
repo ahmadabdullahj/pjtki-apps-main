@@ -46,22 +46,23 @@ class HomeController extends Controller
 
         // Redirect Manager Roles to their respective dashboards
         switch ($user->role) {
-            case 'sales':
-                return redirect()->route('admin.sales.dashboard');
             case 'finance':
                 return redirect()->route('admin.finance.dashboard');
             case 'agency': // Internal Agency Manager
                 return redirect()->route('admin.agency.dashboard');
+            case 'sales': // Internal Sales Manager
+                return redirect()->route('admin.sales.dashboard');
             case 'training': // Internal Training Manager
                 return redirect()->route('admin.training.dashboard');
             case 'admin':
-                return view('dashboard', ['user' => $user]);
+                $customUsersCount = \App\Models\User::custom()->count();
+                return view('dashboard', ['user' => $user, 'customUsersCount' => $customUsersCount]);
         }
         
         // Prepare data for other roles
         $data = ['user' => $user];
 
-        if (in_array($user->role, ['agency_partner', 'training_partner'])) {
+        if (in_array($user->role, ['agency_partner', 'training_partner', 'sales', 'sales_partner'])) {
             if ($user->role == 'agency_partner' && $user->agency) {
                 $data['agency'] = $user->agency;
                 $data['jobs_count'] = $user->agency->jobs()->count();
@@ -69,13 +70,9 @@ class HomeController extends Controller
                 $data['training_center'] = $user->trainingCenter;
                 $data['trainings_count'] = $user->trainingCenter->trainings()->count();
             }
-            return view('mitra.dashboard', $data);
+            return view('applications.dashboard', $data);
         } elseif ($user->role == 'candidate') {
-            $data['applications'] = \App\Models\JobApplication::where('candidate_id', $user->id)->get();
-            $data['enrollments'] = \App\Models\TrainingEnrollment::where('candidate_id', $user->id)->get();
-            
-            // For candidates, use the auth.dashboard view
-            return view('auth.dashboard', $data);
+            return redirect()->route('candidate.dashboard');
         }
         
         // Default fall back
@@ -98,12 +95,14 @@ class HomeController extends Controller
     public function mitraDashboard()
     {
         $user = Auth::user();
-        return view('mitra.dashboard', compact('user'));
+        return view('applications.dashboard', compact('user'));
     }
 
     public function adminDashboard()
     {
         $user = Auth::user();
-        return view('dashboard', compact('user')); // Reuse main dashboard for now, logic is handled inside view
+        // Pass total users count instead of just custom
+        $totalUsersCount = \App\Models\User::count();
+        return view('dashboard', compact('user', 'totalUsersCount'));
     }
 }

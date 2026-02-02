@@ -11,6 +11,10 @@ class SalesPartner extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'documents' => 'array',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);

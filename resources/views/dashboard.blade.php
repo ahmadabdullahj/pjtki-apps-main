@@ -40,7 +40,7 @@
             <div class="card stat-card primary">
                 <div class="card-body d-flex align-items-center">
                     <div class="stat-icon bg-primary-light me-3"><i class="fas fa-users"></i></div>
-                    <div><h5 class="card-title mb-0">{{ \App\Models\User::count() }}</h5><p class="card-text text-muted small">Total Peserta</p></div>
+                    <div><h5 class="card-title mb-0">{{ \App\Models\User::count() }}</h5><p class="card-text text-muted small">Total Users</p></div>
                 </div>
             </div>
         </div>
@@ -135,6 +135,10 @@
                     <a href="{{ route('admin.agencies.index') }}" class="btn btn-outline-secondary text-start d-flex justify-content-between align-items-center">
                         <span><i class="fas fa-building me-2"></i> Mitra Agensi</span>
                         <span class="badge bg-secondary rounded-pill">{{ \App\Models\Agency::count() }}</span>
+                    </a>
+                    <a href="{{ route('admin.custom-users.index') }}" class="btn btn-outline-secondary text-start d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-user-cog me-2"></i> Manajemen User</span>
+                        <span class="badge bg-secondary rounded-pill">{{ \App\Models\User::count() }}</span>
                     </a>
 
                     <hr class="my-2">

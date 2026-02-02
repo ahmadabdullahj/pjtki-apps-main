@@ -1,26 +1,83 @@
 @extends('layouts.app')
 
-@section('title', 'Custom Requirements')
+@section('title', 'Custom Persyaratan Agensi')
 
 @section('content')
-<div class="page-header d-flex align-items-center justify-content-between">
-    <div>
-        <h1>Custom Requirements</h1>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('admin.agency.dashboard') }}">Agency Manager</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Requirements</li>
-            </ol>
-        </nav>
-    </div>
-    <a href="{{ route('admin.agency.dashboard') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i> Kembali</a>
+<div class="page-header">
+    <h1>Custom Persyaratan Agensi</h1>
+    <p class="text-muted">Kelola persyaratan tambahan yang harus dipenuhi oleh mitra agensi.</p>
 </div>
 
-<div class="card-container text-center py-5">
-    <i class="fas fa-tasks fa-4x text-primary mb-3"></i>
-    <h3>Modul Custom Persyaratan</h3>
-    <p class="text-muted">Fitur ini sedang dalam pengembangan.</p>
-    <button class="btn btn-primary mt-3" disabled>Atur Persyaratan (Coming Soon)</button>
+<div class="row">
+    <div class="col-md-4">
+        <div class="card-container mb-4">
+            <h5 class="mb-3">Tambah Persyaratan</h5>
+            <form action="{{ route('admin.agency.requirements.update') }}" method="POST">
+                @csrf
+                <div class="mb-3">
+                    <label class="form-label">Judul Persyaratan</label>
+                    <input type="text" class="form-control" name="title" required placeholder="Contoh: Sertifikat ISO">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Deskripsi</label>
+                    <textarea class="form-control" name="description" rows="3"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Tipe Input</label>
+                    <select class="form-select" name="type">
+                        <option value="file">Upload File (PDF/JPG)</option>
+                        <option value="text">Teks Pendek</option>
+                        <option value="checkbox">Checkbox (Ya/Tidak)</option>
+                    </select>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="is_mandatory" id="is_mandatory" checked>
+                    <label class="form-check-label" for="is_mandatory">Wajib Diisi</label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Tambah</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card-container">
+            <h5 class="mb-3">Daftar Persyaratan Aktif</h5>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Persyaratan</th>
+                            <th>Tipe</th>
+                            <th>Wajib</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{-- Mock Data if empty --}}
+                        @forelse($requirements ?? [] as $req)
+                        <tr>
+                            <td>{{ $req->key }}</td>
+                            <td>{{ $req->type }}</td>
+                            <td>
+                                @if($req->is_mandatory)
+                                    <span class="badge bg-danger">Wajib</span>
+                                @else
+                                    <span class="badge bg-secondary">Opsional</span>
+                                @endif
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">Belum ada persyaratan kustom.</td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection

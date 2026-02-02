@@ -235,6 +235,12 @@
                                     <i class="fas fa-sign-in-alt me-2"></i>Login
                                 </button>
                             </div>
+
+                            <div class="d-grid mb-4">
+                                <a href="{{ route('auth.google') }}" class="btn btn-lg btn-danger text-white">
+                                    <i class="fab fa-google me-2"></i>Login dengan Google
+                                </a>
+                            </div>
                         </form>
 
                         <hr class="my-4">

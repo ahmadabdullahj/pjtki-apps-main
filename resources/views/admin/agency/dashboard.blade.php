@@ -96,7 +96,7 @@
                     <a href="{{ route('admin.agency.banned') }}" class="card h-100 border shadow-sm text-decoration-none text-dark hover-shadow">
                         <div class="card-body text-center">
                             <i class="fas fa-ban mb-3 d-block fs-3 text-danger"></i>
-                            <h6>Banned / Pembatasan</h6>
+                            <h6>Banned Akun</h6>
                         </div>
                     </a>
                 </div>

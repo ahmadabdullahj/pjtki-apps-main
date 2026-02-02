@@ -133,7 +133,7 @@
                             </div>
                         @endif
 
-                        <form method="POST" action="{{ route('register.mitra') }}" id="registrationForm">
+                        <form method="POST" action="{{ route('register.mitra') }}" id="registrationForm" enctype="multipart/form-data">
                             @csrf
 
                             <!-- Step 1: Mitra Type -->
@@ -183,6 +183,12 @@
                                         <input type="text" class="form-control" id="license_number" 
                                                name="license_number" value="{{ old('license_number') }}" required>
                                     </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="logo" class="form-label">Logo Perusahaan (Opsional)</label>
+                                    <input type="file" class="form-control" id="logo" name="logo" accept="image/*">
+                                    <div class="form-text">Format: JPG, PNG, GIF. Maks: 2MB</div>
                                 </div>
 
                                 <div class="mb-3">

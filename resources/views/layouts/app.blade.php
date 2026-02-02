@@ -42,7 +42,7 @@
 
         .sidebar {
             min-height: 100vh;
-            background: linear-gradient(180deg, var(--primary-color) 0%, #1a2530 100%);
+            background: linear-gradient(180deg, var(--primary-color) 0%, #2c3e50 100%);
             color: white;
             transition: all 0.3s;
             box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
@@ -374,13 +374,20 @@
                     'admin' => 'Administrator',
                     'sales' => 'Manager Sales',
                     'finance' => 'Manager Finance',
+                    'agency' => 'Manager Agensi',
+                    'training' => 'Manager Training',
                     'agency_partner' => 'Mitra Agensi',
                     'training_partner' => 'Mitra Pelatihan',
+                    'sales_partner' => 'Mitra Sales',
                     'candidate' => 'Kandidat',
                     default => 'User'
                 };
+                
+                // Hide sidebar for Manager roles and Candidates as requested
+                $hideSidebar = in_array($user->role, ['sales', 'finance', 'agency', 'training', 'candidate', 'user']);
             @endphp
             
+            @unless($hideSidebar)
             <nav class="sidebar" id="sidebarMenu">
                 <div class="sidebar-header">
                     <h4 class="mb-1">
@@ -438,6 +445,15 @@
                                 <i class="fas fa-building text-white"></i>
                                 <span class="nav-text">Mitra Agensi</span>
                                 <span class="badge bg-warning text-dark ms-auto">{{ \App\Models\Agency::count() }}</span>
+                            </a>
+                        </li>
+
+                        {{-- Users Custom --}}
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('admin.custom-users.*') ? 'active' : '' }}" href="{{ route('admin.custom-users.index') }}">
+                                <i class="fas fa-user-cog text-white"></i>
+                                <span class="nav-text">Custom User</span>
+                                <span class="badge bg-secondary ms-auto">{{ \App\Models\User::custom()->count() }}</span>
                             </a>
                         </li>
 
@@ -595,21 +611,180 @@
                     {{-- CANDIDATE MENU --}}
                     @elseif($user->role == 'candidate')
                         <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('jobs.index') ? 'active' : '' }}" href="{{ Route::has('jobs.index') ? route('jobs.index') : '#' }}">
+                                <i class="fas fa-briefcase"></i>
+                                <span class="nav-text">Lowongan Kerja</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('jobs.index') ? 'active' : '' }}" href="{{ Route::has('jobs.index') ? route('jobs.index') : '#' }}">
+                                <i class="fas fa-user-tie"></i>
+                                <span class="nav-text">Job Mandiri</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('trainings.index') ? 'active' : '' }}" href="{{ Route::has('trainings.index') ? route('trainings.index') : '#' }}">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span class="nav-text">Pelatihan Saya</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('document-processing') ? 'active' : '' }}" href="{{ Route::has('document-processing') ? route('document-processing') : '#' }}">
+                                <i class="fas fa-file-alt"></i>
+                                <span class="nav-text">Dokumen Saya</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('applications.index') ? 'active' : '' }}" href="{{ Route::has('applications.index') ? route('applications.index') : '#' }}">
+                                <i class="fas fa-file-signature"></i>
+                                <span class="nav-text">Lamaran Saya</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link {{ Request::routeIs('profile') ? 'active' : '' }}" href="{{ route('profile') }}">
-                                <i class="fas fa-user"></i>
+                                <i class="fas fa-user-circle"></i>
                                 <span class="nav-text">Profil Saya</span>
                             </a>
                         </li>
+
+                    {{-- MITRA AGENCY MENU --}}
+                    @elseif($user->role == 'agency_partner')
                         <li class="nav-item">
-                            <a class="nav-link {{ Request::routeIs('jobs.index') ? 'active' : '' }}" href="{{ route('jobs.index') }}">
-                                <i class="fas fa-search"></i>
-                                <span class="nav-text">Cari Kerja</span>
+                            <a class="nav-link {{ Request::routeIs('agency.candidates.index') ? 'active' : '' }}" href="{{ Route::has('agency.candidates.index') ? route('agency.candidates.index') : '#' }}">
+                                <i class="fas fa-id-card"></i>
+                                <span class="nav-text">Peserta Masuk</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ Request::routeIs('trainings.index') ? 'active' : '' }}" href="{{ route('trainings.index') }}">
-                                <i class="fas fa-graduation-cap"></i>
-                                <span class="nav-text">Pelatihan</span>
+                            <a class="nav-link {{ Request::routeIs('agency.candidates.flown') ? 'active' : '' }}" href="{{ Route::has('agency.candidates.flown') ? route('agency.candidates.flown') : '#' }}">
+                                <i class="fas fa-plane-departure"></i>
+                                <span class="nav-text">Peserta Terbang</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('agency.candidates.process') ? 'active' : '' }}" href="{{ Route::has('agency.candidates.process') ? route('agency.candidates.process') : '#' }}">
+                                <i class="fas fa-tasks"></i>
+                                <span class="nav-text">Peserta Proses</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('agency.partners') ? 'active' : '' }}" href="{{ Route::has('agency.partners') ? route('agency.partners') : '#' }}">
+                                <i class="fas fa-users"></i>
+                                <span class="nav-text">Total Mitra bergabung</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('agency.profile') ? 'active' : '' }}" href="{{ Route::has('agency.profile') ? route('agency.profile') : '#' }}">
+                                <i class="fas fa-building"></i>
+                                <span class="nav-text">Profil Agensi</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('agency.finance') ? 'active' : '' }}" href="{{ Route::has('agency.finance') ? route('agency.finance') : '#' }}">
+                                <i class="fas fa-wallet"></i>
+                                <span class="nav-text">Keuangan</span>
+                            </a>
+                        </li>
+
+                    {{-- MITRA TRAINING MENU --}}
+                    @elseif($user->role == 'training_partner')
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('training.create') ? 'active' : '' }}" href="{{ Route::has('training.create') ? route('training.create') : '#' }}">
+                                <i class="fas fa-plus-square"></i>
+                                <span class="nav-text">Tambah Pelatihan</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('training.programs') ? 'active' : '' }}" href="{{ Route::has('training.programs') ? route('training.programs') : '#' }}">
+                                <i class="fas fa-book"></i>
+                                <span class="nav-text">Kelola Program</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('training.students') ? 'active' : '' }}" href="{{ Route::has('training.students') ? route('training.students') : '#' }}">
+                                <i class="fas fa-users"></i>
+                                <span class="nav-text">Data Peserta</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('training.students.passed') ? 'active' : '' }}" href="{{ Route::has('training.students.passed') ? route('training.students.passed') : '#' }}">
+                                <i class="fas fa-user-check"></i>
+                                <span class="nav-text">Peserta Lolos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('training.students.process') ? 'active' : '' }}" href="{{ Route::has('training.students.process') ? route('training.students.process') : '#' }}">
+                                <i class="fas fa-user-cog"></i>
+                                <span class="nav-text">Peserta Proses</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('training.students.pending') ? 'active' : '' }}" href="{{ Route::has('training.students.pending') ? route('training.students.pending') : '#' }}">
+                                <i class="fas fa-user-clock"></i>
+                                <span class="nav-text">Peserta Pending</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('training.certificates') ? 'active' : '' }}" href="{{ Route::has('training.certificates') ? route('training.certificates') : '#' }}">
+                                <i class="fas fa-certificate"></i>
+                                <span class="nav-text">Sertifikasi</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('training.profile') ? 'active' : '' }}" href="{{ Route::has('training.profile') ? route('training.profile') : '#' }}">
+                                <i class="fas fa-school"></i>
+                                <span class="nav-text">Profil LPK</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('training.finance') ? 'active' : '' }}" href="{{ Route::has('training.finance') ? route('training.finance') : '#' }}">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                                <span class="nav-text">Keuangan</span>
+                            </a>
+                        </li>
+
+                    {{-- MITRA SALES MENU --}}
+                    @elseif($user->role == 'sales_partner')
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('sales.candidates.index') ? 'active' : '' }}" href="{{ Route::has('sales.candidates.index') ? route('sales.candidates.index') : '#' }}">
+                                <i class="fas fa-id-card"></i>
+                                <span class="nav-text">Peserta Masuk</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('sales.candidates.training') ? 'active' : '' }}" href="{{ Route::has('sales.candidates.training') ? route('sales.candidates.training') : '#' }}">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                <span class="nav-text">Peserta Berlatih</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('sales.candidates.flown') ? 'active' : '' }}" href="{{ Route::has('sales.candidates.flown') ? route('sales.candidates.flown') : '#' }}">
+                                <i class="fas fa-plane"></i>
+                                <span class="nav-text">Peserta Terbang</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('sales.vouchers') ? 'active' : '' }}" href="{{ Route::has('sales.vouchers') ? route('sales.vouchers') : '#' }}">
+                                <i class="fas fa-ticket-alt"></i>
+                                <span class="nav-text">Kelola Voucher</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('sales.promotions') ? 'active' : '' }}" href="{{ Route::has('sales.promotions') ? route('sales.promotions') : '#' }}">
+                                <i class="fas fa-bullhorn"></i>
+                                <span class="nav-text">Promosi</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('sales.reports') ? 'active' : '' }}" href="{{ Route::has('sales.reports') ? route('sales.reports') : '#' }}">
+                                <i class="fas fa-chart-pie"></i>
+                                <span class="nav-text">Laporan Sales</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('sales.finance') ? 'active' : '' }}" href="{{ Route::has('sales.finance') ? route('sales.finance') : '#' }}">
+                                <i class="fas fa-wallet"></i>
+                                <span class="nav-text">Keuangan</span>
                             </a>
                         </li>
                     @endif
@@ -620,27 +795,65 @@
                             <i class="fas fa-sign-out-alt"></i>
                             <span class="nav-text">Logout</span>
                         </a>
-                        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                            @csrf
-                        </form>
                     </li>
                 </ul>
             </nav>
+            @endunless
         @endauth
 
         <!-- Main Content -->
-        <div class="main-content" @guest style="margin-left: 0;" @endguest>
+        <div class="main-content"style="{{ (!auth()->check() || (isset($hideSidebar) && $hideSidebar)) ? 'margin-left: 0;' : '' }}">
             <!-- Navbar -->
             <nav class="navbar navbar-expand-lg navbar-admin mb-4 rounded-3">
                 <div class="container-fluid">
                     @auth
+                        @unless(isset($hideSidebar) && $hideSidebar)
                         <button class="btn btn-link text-dark" id="sidebarToggle">
                             <i class="fas fa-bars"></i>
                         </button>
+                        @endunless
                     @else
                         <a class="navbar-brand" href="{{ url('/') }}">
                             <i class="fas fa-handshake me-2 text-primary"></i>PJTKI
                         </a>
+                    @endauth
+
+                    @auth
+                        @if($user->role == 'candidate')
+                        <div class="collapse navbar-collapse justify-content-center" id="candidateNavbar">
+                            <ul class="navbar-nav mb-2 mb-lg-0">
+                                <li class="nav-item">
+                                    <a class="nav-link {{ Request::routeIs('candidate.dashboard') ? 'active fw-bold text-primary' : '' }}" href="{{ route('candidate.dashboard') }}">
+                                        <i class="fas fa-home me-1"></i> Beranda
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link {{ Request::routeIs('candidate.jobs') ? 'active fw-bold text-primary' : '' }}" href="{{ route('candidate.jobs') }}">
+                                        <i class="fas fa-briefcase me-1"></i> Job Offer
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link {{ Request::routeIs('candidate.independent-jobs') ? 'active fw-bold text-primary' : '' }}" href="{{ route('candidate.independent-jobs') }}">
+                                        <i class="fas fa-user-tie me-1"></i> Job Mandiri
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link {{ Request::routeIs('candidate.trainings') ? 'active fw-bold text-primary' : '' }}" href="{{ route('candidate.trainings') }}">
+                                        <i class="fas fa-graduation-cap me-1"></i> Pelatihan
+                                    </a>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-th-large me-1"></i> Lainnya
+                                    </a>
+                                    <ul class="dropdown-menu border-0 shadow">
+                                        <li><a class="dropdown-item" href="{{ route('candidate.documents') }}">Dokumen Saya</a></li>
+                                        <li><a class="dropdown-item" href="{{ route('candidate.applications') }}">Lamaran Saya</a></li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                        @endif
                     @endauth
 
                     <div class="d-flex align-items-center ms-auto">
@@ -655,9 +868,12 @@
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         <a class="dropdown-item text-danger" href="{{ route('logout') }}"
-                                           onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                           onclick="event.preventDefault(); document.getElementById('logout-form-auth').submit();">
                                             <i class="fas fa-sign-out-alt me-2"></i> Logout
                                         </a>
+                                        <form id="logout-form-auth" action="{{ route('logout') }}" method="POST" class="d-none">
+                                            @csrf
+                                        </form>
                                     </li>
                                 </ul>
                             </div>

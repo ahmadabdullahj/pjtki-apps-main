@@ -103,6 +103,7 @@ class CandidateController extends Controller
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string',
             'status' => 'required|in:active,pending,banned',
+            'avatar' => 'nullable|image|max:2048',
         ]);
 
         $user->update([
@@ -110,6 +111,18 @@ class CandidateController extends Controller
             'email' => $request->email,
             'status' => $request->status,
         ]);
+
+        if ($request->hasFile('avatar')) {
+            $path = $request->file('avatar')->store('avatars', 'public');
+            $user->avatar = $path;
+            $user->save();
+            
+            // Sync with profile table
+            $user->profile()->updateOrCreate(
+                ['user_id' => $user->id],
+                ['avatar' => $path]
+            );
+        }
 
         if ($request->filled('password')) {
             $user->update(['password' => $request->password]);

@@ -34,7 +34,7 @@ class Participant extends Model
 
     public function trainingCenter()
     {
-        return $this->belongsTo(User::class, 'training_center_id');
+        return $this->belongsTo(TrainingCenter::class, 'training_center_id');
     }
 
     public function country()
