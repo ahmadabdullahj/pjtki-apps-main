@@ -544,6 +544,12 @@
 
                         <div class="sidebar-heading text-muted small px-3 mt-3 mb-1 nav-text">SYSTEM</div>
                         <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('admin.permissions.index') ? 'active' : '' }}" href="{{ route('admin.permissions.index') }}">
+                                <i class="fas fa-shield-alt"></i>
+                                <span class="nav-text">Permissions</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" href="#">
                                 <i class="fas fa-cogs"></i>
                                 <span class="nav-text">Pengaturan</span>

@@ -77,4 +77,24 @@ class User extends Authenticatable
     {
         return $this->hasOne(Wallet::class);
     }
+
+    public function salesPartner()
+    {
+        return $this->hasOne(SalesPartner::class);
+    }
+
+    public function roleModel()
+    {
+        return $this->belongsTo(Role::class, 'role', 'code');
+    }
+
+    public function hasPermission($permissionSlug)
+    {
+        if ($this->role === 'admin') return true;
+        
+        $role = $this->roleModel;
+        if (!$role) return false;
+
+        return $role->permissions()->where('slug', $permissionSlug)->exists();
+    }
 }

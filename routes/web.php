@@ -20,6 +20,7 @@ use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ManagementController;
+use App\Http\Controllers\AgencyProcessController;
 use Illuminate\Support\Facades\Route;
 
 // Auth Routes are loaded from auth.php
@@ -38,15 +39,25 @@ Route::middleware(['auth'])->group(function () {
     // Additional Profile/Auth Routes not in auth.php
     Route::get('/password/change', [PasswordController::class, 'edit'])->name('password.change');
     
+    // Agency Partner Routes (Mitra Agensi Workflow)
+    Route::middleware('role:agency_partner')->prefix('agency-partner')->name('agency.partner.')->group(function () {
+        Route::get('/applications', [AgencyProcessController::class, 'index'])->name('applications.index');
+        Route::get('/applications/{id}', [AgencyProcessController::class, 'show'])->name('applications.show');
+        Route::post('/applications/{id}/update', [AgencyProcessController::class, 'updateStage'])->name('applications.update');
+        Route::post('/offer', [AgencyProcessController::class, 'sendOffer'])->name('offer');
+    });
+
     // Management Routes (Admin & Managers)
     Route::prefix('admin')->name('admin.')->group(function () {
         
-        // Super Admin Specific Routes (Candidates, Jobs, Trainings, Agencies - Full Access)
+        // Super Admin Specific Routes (Candidates, Jobs, Trainings, Agencies, Permissions - Full Access)
         Route::middleware('role:admin')->group(function () {
-            Route::get('/candidates', [\App\Http\Controllers\Admin\CandidateController::class, 'index'])->name('candidates.index');
-            Route::get('/jobs', [\App\Http\Controllers\Admin\JobController::class, 'index'])->name('jobs.index'); // Admin view
-            Route::get('/trainings', [\App\Http\Controllers\Admin\TrainingController::class, 'index'])->name('trainings.index'); // Admin view
-            Route::get('/agencies', [\App\Http\Controllers\Admin\AgencyController::class, 'index'])->name('agencies.index'); // Admin view
+            Route::resource('candidates', \App\Http\Controllers\Admin\CandidateController::class);
+            Route::resource('jobs', \App\Http\Controllers\Admin\JobController::class);
+            Route::resource('trainings', \App\Http\Controllers\Admin\TrainingController::class);
+            Route::resource('agencies', \App\Http\Controllers\Admin\AgencyController::class);
+            Route::resource('permissions', \App\Http\Controllers\Admin\PermissionController::class);
+            
             Route::get('/users', [\App\Http\Controllers\Admin\CandidateController::class, 'index'])->name('users.index'); // Alias
             Route::get('/dashboard', [HomeController::class, 'adminDashboard'])->name('dashboard'); // Explicit admin dashboard
         });
@@ -56,8 +67,10 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', [ManagementController::class, 'salesDashboard'])->name('dashboard');
             Route::get('/users', [ManagementController::class, 'manageSalesUsers'])->name('users');
             Route::get('/verification', [ManagementController::class, 'salesVerification'])->name('verification');
+            Route::get('/banned', [ManagementController::class, 'salesBanned'])->name('banned'); // New
             Route::get('/fee', [ManagementController::class, 'salesFee'])->name('fee');
             Route::get('/requirements', [ManagementController::class, 'salesRequirements'])->name('requirements');
+            Route::get('/custom-payout', [ManagementController::class, 'salesCustomPayout'])->name('custom-payout'); // New
             Route::get('/payout', [ManagementController::class, 'salesPayout'])->name('payout');
         });
 
@@ -68,6 +81,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/profit', [ManagementController::class, 'financeProfit'])->name('profit');
             Route::get('/transactions', [ManagementController::class, 'financeTransactions'])->name('transactions');
             Route::get('/cost', [ManagementController::class, 'financeCost'])->name('cost');
+            Route::get('/tax', [ManagementController::class, 'financeTax'])->name('tax');
+            Route::get('/custom-cost', [ManagementController::class, 'financeCustomCost'])->name('custom-cost');
+            Route::get('/custom-fee', [ManagementController::class, 'financeCustomFee'])->name('custom-fee');
             Route::get('/payout', [ManagementController::class, 'financePayout'])->name('payout');
         });
 
@@ -76,8 +92,11 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', [ManagementController::class, 'agencyDashboard'])->name('dashboard');
             Route::get('/list', [ManagementController::class, 'manageAgencies'])->name('list');
             Route::get('/verification', [ManagementController::class, 'agencyVerification'])->name('verification');
+            Route::get('/custom-verification', [ManagementController::class, 'agencyCustomVerification'])->name('custom-verification'); // New
+            Route::get('/banned', [ManagementController::class, 'agencyBanned'])->name('banned'); // New
             Route::get('/countries', [ManagementController::class, 'agencyCountries'])->name('countries');
             Route::get('/pricing', [ManagementController::class, 'agencyPricing'])->name('pricing');
+            Route::get('/requirements', [ManagementController::class, 'agencyRequirements'])->name('requirements'); // New
         });
 
         // Training Management (Internal)
@@ -86,6 +105,14 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/list', [ManagementController::class, 'manageTrainings'])->name('list');
             Route::get('/verification', [ManagementController::class, 'trainingVerification'])->name('verification');
             Route::get('/curriculum', [ManagementController::class, 'trainingCurriculum'])->name('curriculum');
+            
+            // New Sub-role routes for Training Manager
+            Route::get('/valuta', [ManagementController::class, 'trainingValuta'])->name('valuta');
+            Route::get('/admin', [ManagementController::class, 'trainingAdmin'])->name('admin');
+            Route::get('/sosmed', [ManagementController::class, 'trainingSosmed'])->name('sosmed');
+            Route::get('/digital-marketing', [ManagementController::class, 'trainingDigitalMarketing'])->name('digital-marketing');
+            Route::get('/it', [ManagementController::class, 'trainingIT'])->name('it');
+            Route::get('/logistik', [ManagementController::class, 'trainingLogistik'])->name('logistik');
         });
 
         // Resources
@@ -111,6 +138,7 @@ Route::get('/jobs/{job}', [JobController::class, 'show'])->name('jobs.show');
 
 Route::get('/trainings', [TrainingController::class, 'index'])->name('trainings.index');
 Route::get('/trainings/{training}', [TrainingController::class, 'show'])->name('trainings.show');
+Route::post('/trainings/{training}/enroll', [TrainingController::class, 'enroll'])->name('trainings.enroll')->middleware('auth');
 
 Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
 Route::get('/currency-exchanges', function() { return view('currency-exchange'); })->name('currency-exchanges.index');

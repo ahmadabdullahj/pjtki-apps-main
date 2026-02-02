@@ -43,20 +43,33 @@ class HomeController extends Controller
         }
 
         $user = Auth::user();
+
+        // Redirect Manager Roles to their respective dashboards
+        switch ($user->role) {
+            case 'sales':
+                return redirect()->route('admin.sales.dashboard');
+            case 'finance':
+                return redirect()->route('admin.finance.dashboard');
+            case 'agency': // Internal Agency Manager
+                return redirect()->route('admin.agency.dashboard');
+            case 'training': // Internal Training Manager
+                return redirect()->route('admin.training.dashboard');
+            case 'admin':
+                return view('dashboard', ['user' => $user]);
+        }
         
-        // Prepare data based on role
+        // Prepare data for other roles
         $data = ['user' => $user];
 
-        if (in_array($user->role, ['agency_partner', 'training_partner', 'sales', 'candidate'])) {
+        if (in_array($user->role, ['agency_partner', 'training_partner'])) {
+            if ($user->role == 'agency_partner' && $user->agency) {
+                $data['agency'] = $user->agency;
+                $data['jobs_count'] = $user->agency->jobs()->count();
+            } elseif ($user->role == 'training_partner' && $user->trainingCenter) {
+                $data['training_center'] = $user->trainingCenter;
+                $data['trainings_count'] = $user->trainingCenter->trainings()->count();
+            }
             return view('mitra.dashboard', $data);
-        }
-
-        if ($user->role == 'agency_partner' && $user->agency) {
-            $data['agency'] = $user->agency;
-            $data['jobs_count'] = $user->agency->jobs()->count();
-        } elseif ($user->role == 'training_partner' && $user->trainingCenter) {
-            $data['training_center'] = $user->trainingCenter;
-            $data['trainings_count'] = $user->trainingCenter->trainings()->count();
         } elseif ($user->role == 'candidate') {
             $data['applications'] = \App\Models\JobApplication::where('candidate_id', $user->id)->get();
             $data['enrollments'] = \App\Models\TrainingEnrollment::where('candidate_id', $user->id)->get();
@@ -65,7 +78,7 @@ class HomeController extends Controller
             return view('auth.dashboard', $data);
         }
         
-        // For other roles, continue using the main dashboard
+        // Default fall back
         return view('dashboard', $data);
     }
 

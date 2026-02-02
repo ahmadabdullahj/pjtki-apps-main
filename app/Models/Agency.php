@@ -19,7 +19,7 @@ class Agency extends Model
         'total_profit'
     ];
 
-    public function owner()
+    public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
     }

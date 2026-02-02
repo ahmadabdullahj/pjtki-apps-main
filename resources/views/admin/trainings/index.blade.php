@@ -10,12 +10,12 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Pelatihan</li>
+                    <li class="breadcrumb-item active" aria-current="page">Trainings</li>
                 </ol>
             </nav>
         </div>
         <div class="col-md-6 text-md-end">
-            <button class="btn btn-primary"><i class="fas fa-plus me-2"></i> Tambah Pelatihan</button>
+            <a href="{{ route('admin.trainings.create') }}" class="btn btn-primary"><i class="fas fa-plus me-2"></i> Tambah Pelatihan</a>
         </div>
     </div>
 </div>
@@ -28,7 +28,7 @@
                 <div class="stat-icon bg-primary-light me-3"><i class="fas fa-graduation-cap"></i></div>
                 <div>
                     <h5 class="card-title mb-0">{{ $stats['total'] }}</h5>
-                    <p class="card-text text-muted small">Total Program</p>
+                    <p class="card-text text-muted small">Total Pelatihan</p>
                 </div>
             </div>
         </div>
@@ -39,7 +39,7 @@
                 <div class="stat-icon bg-success-light me-3"><i class="fas fa-check-circle"></i></div>
                 <div>
                     <h5 class="card-title mb-0">{{ $stats['active'] }}</h5>
-                    <p class="card-text text-muted small">Program Aktif</p>
+                    <p class="card-text text-muted small">Aktif</p>
                 </div>
             </div>
         </div>
@@ -56,9 +56,9 @@
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card stat-card warning">
+        <div class="card stat-card secondary">
             <div class="card-body d-flex align-items-center">
-                <div class="stat-icon bg-warning-light me-3"><i class="fas fa-history"></i></div>
+                <div class="stat-icon bg-secondary-light me-3"><i class="fas fa-history"></i></div>
                 <div>
                     <h5 class="card-title mb-0">{{ $stats['completed'] }}</h5>
                     <p class="card-text text-muted small">Selesai</p>
@@ -74,18 +74,21 @@
         <div class="table-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Daftar Pelatihan</h5>
             <div class="d-flex gap-2">
-                <input type="text" class="form-control form-control-sm" placeholder="Cari Pelatihan...">
-                <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-filter"></i> Filter</button>
+                <form action="{{ route('admin.trainings.index') }}" method="GET" class="d-flex gap-2">
+                    <input type="text" name="search" class="form-control form-control-sm" placeholder="Cari Pelatihan..." value="{{ request('search') }}">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="fas fa-search"></i></button>
+                </form>
             </div>
         </div>
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>Nama Program</th>
+                        <th>Judul Pelatihan</th>
                         <th>LPK / Penyelenggara</th>
-                        <th>Jadwal</th>
+                        <th>Kategori</th>
                         <th>Biaya</th>
+                        <th>Jadwal</th>
                         <th>Status</th>
                         <th>Aksi</th>
                     </tr>
@@ -95,22 +98,20 @@
                     <tr>
                         <td>
                             <div class="fw-bold">{{ $training->title }}</div>
-                            <small class="text-muted">{{ $training->category ?? 'Umum' }}</small>
+                            <small class="text-muted">{{ Str::limit($training->description, 50) }}</small>
                         </td>
-                        <td>{{ $training->trainingCenter->name ?? '-' }}</td>
+                        <td>{{ $training->trainingCenter->institution_name ?? '-' }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ $training->category }}</span></td>
+                        <td>Rp {{ number_format($training->fee, 0, ',', '.') }}</td>
                         <td>
-                            @if($training->start_date)
-                                {{ \Carbon\Carbon::parse($training->start_date)->format('d M Y') }}
-                            @else
-                                -
-                            @endif
+                            <div>{{ $training->start_date ? $training->start_date->format('d M Y') : '-' }}</div>
+                            <small class="text-muted">{{ $training->duration }}</small>
                         </td>
-                        <td>Rp {{ number_format($training->price, 0, ',', '.') }}</td>
                         <td>
                             @if($training->is_active)
                                 <span class="badge bg-success">Aktif</span>
                             @else
-                                <span class="badge bg-secondary">Non-Aktif</span>
+                                <span class="badge bg-secondary">Tidak Aktif</span>
                             @endif
                         </td>
                         <td>
@@ -119,17 +120,23 @@
                                     <i class="fas fa-ellipsis-v"></i>
                                 </button>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i> Detail</a></li>
-                                    <li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i> Edit</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.trainings.show', $training->id) }}"><i class="fas fa-eye me-2"></i> Detail</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.trainings.edit', $training->id) }}"><i class="fas fa-edit me-2"></i> Edit</a></li>
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash me-2"></i> Hapus</a></li>
+                                    <li>
+                                        <form action="{{ route('admin.trainings.destroy', $training->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pelatihan ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="dropdown-item text-danger"><i class="fas fa-trash me-2"></i> Hapus</button>
+                                        </form>
+                                    </li>
                                 </ul>
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center py-4">Tidak ada data pelatihan.</td>
+                        <td colspan="7" class="text-center py-4">Tidak ada data pelatihan.</td>
                     </tr>
                     @endforelse
                 </tbody>

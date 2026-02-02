@@ -32,6 +32,19 @@ class JobApplication extends Model
         return $this->belongsTo(User::class, 'candidate_id');
     }
 
+    // Alias for compatibility with code expecting 'user'
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'candidate_id');
+    }
+
+    public function agencyProcess()
+    {
+        // Link to AgencyProcess based on job_id and candidate_id (user_id)
+        return $this->hasOne(AgencyProcess::class, 'job_id', 'job_id')
+                    ->where('user_id', $this->candidate_id);
+    }
+
     public function logs()
     {
         return $this->hasMany(ProcessLog::class);

@@ -10,7 +10,7 @@ class Training extends Model
     use HasFactory;
 
     protected $fillable = [
-        'training_center_id',
+        'id',
         'title',
         'category',
         'description',
@@ -30,7 +30,7 @@ class Training extends Model
         'is_active' => 'boolean'
     ];
 
-    public function center()
+    public function trainingCenter()
     {
         return $this->belongsTo(TrainingCenter::class, 'training_center_id');
     }

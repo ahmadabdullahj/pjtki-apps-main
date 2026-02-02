@@ -15,7 +15,7 @@
             </nav>
         </div>
         <div class="col-md-6 text-md-end">
-            <button class="btn btn-primary"><i class="fas fa-plus me-2"></i> Tambah Job Baru</button>
+            <a href="{{ route('admin.jobs.create') }}" class="btn btn-primary"><i class="fas fa-plus me-2"></i> Tambah Job Baru</a>
         </div>
     </div>
 </div>
@@ -113,10 +113,16 @@
                                     <i class="fas fa-ellipsis-v"></i>
                                 </button>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i> Detail</a></li>
-                                    <li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i> Edit</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.jobs.show', $job->id) }}"><i class="fas fa-eye me-2"></i> Detail</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.jobs.edit', $job->id) }}"><i class="fas fa-edit me-2"></i> Edit</a></li>
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash me-2"></i> Hapus</a></li>
+                                    <li>
+                                        <form action="{{ route('admin.jobs.destroy', $job->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus lowongan ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="dropdown-item text-danger"><i class="fas fa-trash me-2"></i> Hapus</button>
+                                        </form>
+                                    </li>
                                 </ul>
                             </div>
                         </td>

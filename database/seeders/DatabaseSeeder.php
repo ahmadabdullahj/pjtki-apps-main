@@ -5,27 +5,82 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use App\Models\Role;
+use App\Models\Permission;
 use App\Models\Article;
 use App\Models\Job;
 use App\Models\Training;
 use App\Models\Agency;
 use App\Models\TrainingCenter;
+use App\Models\SalesPartner;
 use App\Models\Country;
 use App\Models\Profile;
 use App\Models\Participant;
-use App\Models\CandidateDetail;
 use App\Models\Wallet;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // 0. Seed Roles
+        $roles = [
+            ['name' => 'Super Admin', 'code' => 'admin', 'description' => 'Full Access'],
+            ['name' => 'Manager Sales', 'code' => 'sales', 'description' => 'Internal Sales Manager'],
+            ['name' => 'Manager Finance', 'code' => 'finance', 'description' => 'Internal Finance Manager'],
+            ['name' => 'Manager Agency', 'code' => 'agency', 'description' => 'Internal Agency Manager'],
+            ['name' => 'Manager Training', 'code' => 'training', 'description' => 'Internal Training Manager'],
+            ['name' => 'Mitra Agensi', 'code' => 'agency_partner', 'description' => 'External Agency Partner'],
+            ['name' => 'Mitra LPK', 'code' => 'training_partner', 'description' => 'External Training Partner'],
+            ['name' => 'Mitra Sales', 'code' => 'sales_partner', 'description' => 'External Sales Partner'],
+            ['name' => 'Kandidat', 'code' => 'candidate', 'description' => 'End User / Participant'],
+        ];
+
+        foreach ($roles as $r) {
+            Role::updateOrCreate(['code' => $r['code']], $r);
+        }
+
+        // 0.1 Seed Permissions (Simplified)
+        $permissions = [
+            'user.read', 'user.create', 'user.update', 'user.delete',
+            'job.read', 'job.create', 'job.update', 'job.delete',
+            'training.read', 'training.create', 'training.update', 'training.delete',
+            'finance.read', 'finance.manage',
+            'sales.read', 'sales.manage',
+            'agency.verify', 'training.verify',
+            'apply.job', 'apply.training'
+        ];
+
+        foreach ($permissions as $slug) {
+            Permission::updateOrCreate(['slug' => $slug], ['name' => ucfirst(str_replace('.', ' ', $slug))]);
+        }
+
+        // 0.2 Assign Permissions to Roles (Basic mapping)
+        $rolePermissions = [
+            'admin' => $permissions, // All
+            'sales' => ['sales.read', 'sales.manage', 'user.read'],
+            'finance' => ['finance.read', 'finance.manage'],
+            'agency' => ['agency.verify', 'user.read'],
+            'training' => ['training.verify', 'user.read'],
+            'agency_partner' => ['job.read', 'job.create', 'job.update', 'user.read'],
+            'training_partner' => ['training.read', 'training.create', 'training.update', 'user.read'],
+            'sales_partner' => ['sales.read'],
+            'candidate' => ['apply.job', 'apply.training', 'job.read', 'training.read'],
+        ];
+
+        foreach ($rolePermissions as $roleCode => $perms) {
+            $role = Role::where('code', $roleCode)->first();
+            if ($role) {
+                $ids = Permission::whereIn('slug', $perms)->pluck('id');
+                $role->permissions()->sync($ids);
+            }
+        }
+
         // 1. Admin
         $admin = User::updateOrCreate(
             ['email' => 'admin@pjtki.com'],
             [
                 'name' => 'Super Admin',
-                'password' => 'password', // Will be hashed by model cast
+                'password' => 'password',
                 'role' => 'admin',
                 'status' => 'active'
             ]
@@ -135,7 +190,31 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 8. Candidate (User Peserta)
+        // 8. Mitra Sales (Partner - External Sales)
+        $salesPartnerUser = User::updateOrCreate(
+            ['email' => 'mitra_sales@pjtki.com'],
+            [
+                'name' => 'Andi Sales Freelance',
+                'password' => 'password',
+                'role' => 'sales_partner',
+                'status' => 'active'
+            ]
+        );
+        Profile::updateOrCreate(['user_id' => $salesPartnerUser->id], ['phone' => '0855555555', 'address' => 'Semarang']);
+        Wallet::firstOrCreate(['user_id' => $salesPartnerUser->id], ['balance' => 0]);
+        
+        SalesPartner::updateOrCreate(
+            ['user_id' => $salesPartnerUser->id],
+            [
+                'company_name' => 'Freelance Individu',
+                'code' => 'ANDI001',
+                'region' => 'Jawa Tengah',
+                'status' => 'active',
+                'commission_rate' => 10.00
+            ]
+        );
+
+        // 9. Candidate (User Peserta)
         $candidate = User::updateOrCreate(
             ['email' => 'user@pjtki.com'],
             [
@@ -159,7 +238,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 9. Countries
+        // 10. Countries
         $my = Country::firstOrCreate(
             ['code' => 'MY'],
             [
@@ -178,7 +257,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 10. Jobs
+        // 11. Jobs
         Job::firstOrCreate(
             ['title' => 'Operator Pabrik Elektronik'],
             [
@@ -217,7 +296,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 11. Trainings
+        // 12. Trainings
         Training::firstOrCreate(
             ['title' => 'Bahasa Jepang N5-N4 Intensif'],
             [
@@ -235,7 +314,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 12. Articles
+        // 13. Articles
         Article::firstOrCreate(
             ['title' => 'Tips Sukses Kerja di Jepang'],
             [

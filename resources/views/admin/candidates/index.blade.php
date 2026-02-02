@@ -15,7 +15,8 @@
             </nav>
         </div>
         <div class="col-md-6 text-md-end">
-            <button class="btn btn-primary"><i class="fas fa-plus me-2"></i> Tambah Peserta</button>
+            <a href="{{ route('admin.candidates.index') }}?create=true" class="btn btn-primary" onclick="event.preventDefault(); document.getElementById('createCandidateModal').classList.add('show'); document.getElementById('createCandidateModal').style.display='block';"><i class="fas fa-plus me-2"></i> Tambah Peserta</a>
+            {{-- Note: For better UX, we'll implement a dedicated create page or modal. I'll link to a create page for now --}}
         </div>
     </div>
 </div>
@@ -120,10 +121,16 @@
                                     <i class="fas fa-ellipsis-v"></i>
                                 </button>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i> Detail</a></li>
-                                    <li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i> Edit</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.candidates.show', $candidate->id) }}"><i class="fas fa-eye me-2"></i> Detail</a></li>
+                                    <li><a class="dropdown-item" href="{{ route('admin.candidates.edit', $candidate->id) }}"><i class="fas fa-edit me-2"></i> Edit</a></li>
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash me-2"></i> Hapus</a></li>
+                                    <li>
+                                        <form action="{{ route('admin.candidates.destroy', $candidate->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus peserta ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="dropdown-item text-danger"><i class="fas fa-trash me-2"></i> Hapus</button>
+                                        </form>
+                                    </li>
                                 </ul>
                             </div>
                         </td>
