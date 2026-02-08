@@ -4,8 +4,12 @@
         <div class="absolute inset-0 bg-pattern opacity-10"></div>
         <div class="relative z-10 px-6 py-10 md:py-16 max-w-7xl mx-auto">
             <div class="flex flex-col md:flex-row gap-8 items-start">
-                <div class="w-20 h-20 md:w-24 md:h-24 bg-white rounded-2xl flex items-center justify-center text-blue-600 font-bold text-3xl shadow-lg shrink-0">
-                    {{ substr($job->company, 0, 1) }}
+                <div class="w-20 h-20 md:w-24 md:h-24 bg-white rounded-2xl flex items-center justify-center text-blue-600 font-bold text-3xl shadow-lg shrink-0 overflow-hidden">
+                    @if($job->image)
+                        <img src="{{ asset('storage/' . $job->image) }}" class="w-full h-full object-cover" alt="{{ $job->company }}">
+                    @else
+                        {{ substr($job->company, 0, 1) }}
+                    @endif
                 </div>
                 <div class="flex-1">
                     <div class="flex flex-wrap items-center gap-3 mb-3">

@@ -18,7 +18,9 @@ class Agency extends Model
         'status',
         'total_profit',
         'logo',
-        'documents'
+        'documents',
+        'code',
+        'referred_by'
     ];
 
     protected $casts = [

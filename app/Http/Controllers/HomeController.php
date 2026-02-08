@@ -47,11 +47,11 @@ class HomeController extends Controller
         // Redirect Manager Roles to their respective dashboards
         switch ($user->role) {
             case 'finance':
-                return redirect()->route('admin.finance.dashboard');
+                return redirect()->route('admin.finance.index');
             case 'agency': // Internal Agency Manager
                 return redirect()->route('admin.agency.dashboard');
-            case 'sales': // Internal Sales Manager
-                return redirect()->route('admin.sales.dashboard');
+            // case 'sales': // Internal Sales Manager - Disabled to allow access to Partner Dashboard
+            //    return redirect()->route('admin.sales.dashboard');
             case 'training': // Internal Training Manager
                 return redirect()->route('admin.training.dashboard');
             case 'admin':
@@ -69,6 +69,53 @@ class HomeController extends Controller
             } elseif ($user->role == 'training_partner' && $user->trainingCenter) {
                 $data['training_center'] = $user->trainingCenter;
                 $data['trainings_count'] = $user->trainingCenter->trainings()->count();
+                
+                // Calculate Enrollment Stats
+                $trainingCenterId = $user->trainingCenter->id;
+                $enrollments = \App\Models\TrainingEnrollment::whereHas('training', function($q) use ($trainingCenterId) {
+                    $q->where('training_center_id', $trainingCenterId);
+                });
+                
+                $data['training_stats'] = [
+                    'total' => (clone $enrollments)->count(),
+                    'active' => (clone $enrollments)->where('status', 'active')->count(),
+                    'completed' => (clone $enrollments)->where('status', 'completed')->count(),
+                    'pending' => (clone $enrollments)->where('status', 'pending')->count(),
+                ];
+            } elseif ($user->role === 'sales_partner' || $user->role === 'sales') {
+
+                $query = \App\Models\Participant::query();
+                $salesPartner = null;
+                $code = null;
+
+                if ($user->role === 'sales_partner' && $user->salesPartner) {
+                    $salesPartner = $user->salesPartner;
+                    $code = $salesPartner->code ?? null;
+                    $salesPartnerId = $salesPartner->id ?? null;
+
+                    if ($salesPartnerId || $code) {
+                        $query->where(function($q) use ($salesPartnerId, $code) {
+                            if ($salesPartnerId) {
+                                $q->where('sales_partner_id', $salesPartnerId);
+                            }
+                            if ($code) {
+                                $q->orWhere('referred_by', $code);
+                            }
+                        });
+                    }
+                }
+
+                $data['sales_stats'] = [
+                    'participants' => (clone $query)->count(),
+                    'verifikasi' => (clone $query)->where('status', \App\Models\Participant::STATUS_VERIFICATION)->count(),
+                    'training' => (clone $query)->where('status', \App\Models\Participant::STATUS_TRAINING)->count(),
+                    'flown' => (clone $query)->where('status', \App\Models\Participant::STATUS_FLOWN)->count(),
+                    'commission' => $salesPartner->total_earned ?? 0,
+                ];
+
+                if ($code) {
+                    $data['referral_code'] = $code;
+                }
             }
             return view('applications.dashboard', $data);
         } elseif ($user->role == 'candidate') {
@@ -95,7 +142,32 @@ class HomeController extends Controller
     public function mitraDashboard()
     {
         $user = Auth::user();
-        return view('applications.dashboard', compact('user'));
+        $data = ['user' => $user];
+
+        if ($user->role == 'training_partner' && $user->trainingCenter) {
+            $data['training_center'] = $user->trainingCenter;
+            $data['trainings_count'] = $user->trainingCenter->trainings()->count();
+            
+            // Calculate Enrollment Stats
+            $trainingCenterId = $user->trainingCenter->id;
+            $enrollments = \App\Models\TrainingEnrollment::whereHas('training', function($q) use ($trainingCenterId) {
+                $q->where('training_center_id', $trainingCenterId);
+            });
+            
+            $data['training_stats'] = [
+                'total' => (clone $enrollments)->count(),
+                'active' => (clone $enrollments)->whereIn('status', [\App\Models\TrainingEnrollment::STATUS_PROCESS, \App\Models\TrainingEnrollment::STATUS_TRAINING])->count(),
+                'passed' => (clone $enrollments)->where('status', \App\Models\TrainingEnrollment::STATUS_PASSED)->count(),
+                'pending' => (clone $enrollments)->where('status', \App\Models\TrainingEnrollment::STATUS_PENDING)->count(),
+            ];
+        } elseif (($user->role == 'sales' || $user->role == 'sales_partner') && $user->salesPartner) {
+             if ($user->salesPartner->code) {
+                $data['referral_code'] = $user->salesPartner->code;
+            }
+            $data['sales_stats'] = \App\Models\DashboardStat::getSalesStats($user);
+        }
+
+        return view('applications.dashboard', $data);
     }
 
     public function adminDashboard()

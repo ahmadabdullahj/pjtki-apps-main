@@ -23,7 +23,8 @@ class Job extends Model
         'is_active',
         'flight_fee',
         'quota',
-        'status'
+        'status',
+        'image'
     ];
 
     protected $casts = [

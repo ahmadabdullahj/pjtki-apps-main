@@ -14,14 +14,28 @@ class TrainingEnrollment extends Model
     protected $fillable = [
         'training_id',
         'candidate_id',
-        'status',
+        'status', // daftar_pelatihan, proses, training, lolos, tidak_lolos, pending
         'current_progress',
-        'payment_status'
+        'payment_status',
+        'schedule_date',
+        'interview_date',
+        'interview_location',
+        'interview_result',
     ];
 
     protected $casts = [
-        'current_progress' => 'integer'
+        'current_progress' => 'integer',
+        'schedule_date' => 'date',
+        'interview_date' => 'datetime',
     ];
+
+    // Status Constants
+    const STATUS_REGISTERED = 'daftar_pelatihan';
+    const STATUS_PROCESS = 'proses';
+    const STATUS_TRAINING = 'training';
+    const STATUS_PASSED = 'lolos';
+    const STATUS_FAILED = 'tidak_lolos';
+    const STATUS_PENDING = 'pending';
 
     // RELATION
 

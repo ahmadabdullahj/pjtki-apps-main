@@ -62,9 +62,15 @@ class JobController extends Controller
             'quota' => 'required|integer|min:1',
             'flight_fee' => 'required|numeric|min:0',
             'is_active' => 'boolean',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         $country = Country::find($request->country_id);
+
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('jobs', 'public');
+        }
 
         Job::create([
             'title' => $request->title,
@@ -81,6 +87,7 @@ class JobController extends Controller
             'flight_fee' => $request->flight_fee,
             'is_active' => $request->has('is_active') ? $request->is_active : true,
             'status' => 'open',
+            'image' => $imagePath,
         ]);
 
         return redirect()->route('admin.jobs.index')->with('success', 'Lowongan pekerjaan berhasil ditambahkan.');
@@ -117,11 +124,12 @@ class JobController extends Controller
             'quota' => 'required|integer|min:1',
             'flight_fee' => 'required|numeric|min:0',
             'is_active' => 'boolean',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         $country = Country::find($request->country_id);
 
-        $job->update([
+        $data = [
             'title' => $request->title,
             'agency_id' => $request->agency_id,
             'country_id' => $request->country_id,
@@ -135,7 +143,17 @@ class JobController extends Controller
             'quota' => $request->quota,
             'flight_fee' => $request->flight_fee,
             'is_active' => $request->boolean('is_active'),
-        ]);
+        ];
+
+        if ($request->hasFile('image')) {
+            // Delete old image if exists
+            if ($job->image && \Illuminate\Support\Facades\Storage::disk('public')->exists($job->image)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($job->image);
+            }
+            $data['image'] = $request->file('image')->store('jobs', 'public');
+        }
+
+        $job->update($data);
 
         return redirect()->route('admin.jobs.index')->with('success', 'Lowongan pekerjaan berhasil diperbarui.');
     }

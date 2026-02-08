@@ -36,7 +36,7 @@
                 @foreach([
                     ['icon' => 'fas fa-id-card', 'color' => 'primary', 'label' => 'Peserta Masuk', 'route' => 'agency.candidates.index'],
                     ['icon' => 'fas fa-plane-departure', 'color' => 'success', 'label' => 'Peserta Terbang', 'route' => 'agency.candidates.flown'],
-                    ['icon' => 'fas fa-tasks', 'color' => 'info', 'label' => 'Peserta Proses', 'route' => 'agency.candidates.process'],
+                    ['icon' => 'fas fa-tasks', 'color' => 'info', 'label' => 'Peserta Proses', 'route' => 'agency.candidates.training'],
                     ['icon' => 'fas fa-users', 'color' => 'warning', 'label' => 'Total Mitra bergabung', 'route' => 'agency.partners'],
                     ['icon' => 'fas fa-building', 'color' => 'secondary', 'label' => 'Profil Agensi', 'route' => 'agency.profile'],
                     ['icon' => 'fas fa-wallet', 'color' => 'danger', 'label' => 'Keuangan', 'route' => 'agency.finance']
@@ -52,6 +52,93 @@
                         </a>
                     </div>
                 @endforeach
+                <div class="col-12 col-md-6 col-lg-3">
+                    <a href="{{ route('mitra.dashboard') }}" class="card text-center text-decoration-none h-100 border-0 shadow-sm hover-shadow transition">
+                        <div class="card-body py-4">
+                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                                <i class="fas fa-home text-primary fs-2"></i>
+                            </div>
+                            <h6 class="card-title text-dark mb-0 fw-bold">Beranda Mitra</h6>
+                        </div>
+                    </a>
+                </div>
+            
+            {{-- MENU FOR MITRA TRAINING --}}
+            @elseif(Auth::user()->role == 'training_partner')
+                @foreach([
+                    ['icon' => 'fas fa-plus-square', 'color' => 'primary', 'label' => 'Tambah Pelatihan', 'route' => 'training.programs.create'],
+                    ['icon' => 'fas fa-book', 'color' => 'primary', 'label' => 'Kelola Program', 'route' => 'training.programs'],
+                    ['icon' => 'fas fa-users', 'color' => 'info', 'label' => 'Data Peserta', 'route' => 'training.candidates.index'],
+                    ['icon' => 'fas fa-user-check', 'color' => 'success', 'label' => 'Peserta Lolos', 'route' => 'training.candidates.flown'],
+                    ['icon' => 'fas fa-user-cog', 'color' => 'warning', 'label' => 'Peserta Proses', 'route' => 'training.candidates.training'],
+                    ['icon' => 'fas fa-file-invoice-dollar', 'color' => 'danger', 'label' => 'Keuangan', 'route' => 'training.finance'],
+                ] as $menu)
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a href="{{ Route::has($menu['route']) ? route($menu['route']) : '#' }}" class="card text-center text-decoration-none h-100 border-0 shadow-sm hover-shadow transition">
+                            <div class="card-body py-4">
+                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                                    <i class="{{ $menu['icon'] }} text-{{ $menu['color'] }} fs-2"></i>
+                                </div>
+                                <h6 class="card-title text-dark mb-0 fw-bold">{{ $menu['label'] }}</h6>
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
+                <div class="col-12 col-md-6 col-lg-3">
+                    <a href="{{ route('mitra.dashboard') }}" class="card text-center text-decoration-none h-100 border-0 shadow-sm hover-shadow transition">
+                        <div class="card-body py-4">
+                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                                <i class="fas fa-home text-primary fs-2"></i>
+                            </div>
+                            <h6 class="card-title text-dark mb-0 fw-bold">Beranda Mitra</h6>
+                        </div>
+                    </a>
+                </div>
+            
+            {{-- MENU FOR MITRA SALES --}}
+            @elseif(Auth::user()->role == 'sales_partner')
+                @foreach([
+                    ['icon' => 'fas fa-id-card', 'color' => 'primary', 'label' => 'Peserta Masuk', 'route' => 'sales.candidates.index'],
+                    ['icon' => 'fas fa-users', 'color' => 'info', 'label' => 'Peserta Berlatih', 'route' => 'sales.candidates.training'],
+                    ['icon' => 'fas fa-plane-departure', 'color' => 'success', 'label' => 'Peserta Terbang', 'route' => 'sales.candidates.flown'],
+                    ['icon' => 'fas fa-ticket-alt', 'color' => 'warning', 'label' => 'Kelola Voucher', 'route' => 'sales.vouchers'],
+                    ['icon' => 'fas fa-chart-pie', 'color' => 'secondary', 'label' => 'Laporan', 'route' => 'sales.reports'],
+                    ['icon' => 'fas fa-wallet', 'color' => 'danger', 'label' => 'Keuangan', 'route' => 'sales.finance'],
+                ] as $menu)
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a href="{{ Route::has($menu['route']) ? route($menu['route']) : '#' }}" class="card text-center text-decoration-none h-100 border-0 shadow-sm hover-shadow transition">
+                            <div class="card-body py-4">
+                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                                    <i class="{{ $menu['icon'] }} text-{{ $menu['color'] }} fs-2"></i>
+                                </div>
+                                <h6 class="card-title text-dark mb-0 fw-bold">{{ $menu['label'] }}</h6>
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
+                <div class="col-12 col-md-6 col-lg-3">
+                    <a href="{{ route('mitra.dashboard') }}" class="card text-center text-decoration-none h-100 border-0 shadow-sm hover-shadow transition">
+                        <div class="card-body py-4">
+                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                                <i class="fas fa-home text-primary fs-2"></i>
+                            </div>
+                            <h6 class="card-title text-dark mb-0 fw-bold">Beranda Mitra</h6>
+                        </div>
+                    </a>
+                </div>
+
+            {{-- MENU FOR MITRA PERUSAHAAN --}}
+            @elseif(Auth::user()->role == 'company_partner')
+                <div class="col-12 col-md-6 col-lg-3">
+                    <a href="{{ route('mitra.dashboard') }}" class="card text-center text-decoration-none h-100 border-0 shadow-sm hover-shadow transition">
+                        <div class="card-body py-4">
+                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+                                <i class="fas fa-home text-primary fs-2"></i>
+                            </div>
+                            <h6 class="card-title text-dark mb-0 fw-bold">Beranda Mitra</h6>
+                        </div>
+                    </a>
+                </div>
             
             {{-- DEFAULT FALLBACK --}}
             @else
@@ -76,6 +163,9 @@
                         <a href="{{ route('jobs.index') }}" class="btn btn-light text-primary rounded-pill px-4 fw-bold">
                             Lihat Lowongan
                         </a>
+                        <a href="{{ in_array(Auth::user()->role, ['agency_partner','training_partner','sales_partner','company_partner']) ? route('mitra.dashboard') : route('partners') }}" class="btn btn-outline-light rounded-pill px-4 fw-bold ms-2">
+                            For Partner
+                        </a>
                     @else
                         <div class="d-flex gap-2">
                             <a href="{{ route('login') }}" class="btn btn-light text-primary rounded-pill px-4 fw-bold">
@@ -83,6 +173,9 @@
                             </a>
                             <a href="{{ route('register') }}" class="btn btn-outline-light rounded-pill px-4 fw-bold">
                                 Daftar Sekarang
+                            </a>
+                            <a href="{{ route('partners') }}" class="btn btn-outline-light rounded-pill px-4 fw-bold">
+                                For Partner
                             </a>
                         </div>
                     @endauth
@@ -130,49 +223,34 @@
         </div>
 
         <div class="row g-4">
-            @foreach([
-                ['title' => 'Peluang Kerja di Jepang Meningkat 20% di 2025',
-                'excerpt' => 'Pemerintah Jepang membuka lebih banyak lowongan untuk pekerja asing di berbagai sektor industri...',
-                'time' => '2 jam yang lalu',
-                'bg' => 'https://images.unsplash.com/photo-1528360983277-13d9b152c6d1?auto=format&fit=crop&q=80&w=300&h=200'],
-                ['title' => 'Persiapan Dokumen untuk Visa Kerja Jerman',
-                'excerpt' => 'Berikut checklist dokumen yang perlu dipersiapkan untuk mengajukan visa kerja di Jerman...',
-                'time' => 'Kemarin',
-                'bg' => 'https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&q=80&w=300&h=200'],
-                ['title' => 'Tips Sukses Interview Kerja di Luar Negeri',
-                'excerpt' => 'Pelajari strategi menghadapi interview kerja untuk perusahaan internasional...',
-                'time' => '3 hari lalu',
-                'bg' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=300&h=200'],
-                ['title' => 'Negara dengan Gaji Tertinggi untuk Pekerja Asing',
-                'excerpt' => 'Simak daftar negara yang menawarkan gaji menarik untuk pekerja dari luar negeri...',
-                'time' => '5 hari lalu',
-                'bg' => 'https://images.unsplash.com/photo-1526304640152-d4619684e484?auto=format&fit=crop&q=80&w=300&h=200'],
-                ['title' => 'Kursus Bahasa yang Dibutuhkan untuk Bekerja di Eropa',
-                'excerpt' => 'Ketahui bahasa asing apa saja yang paling dicari oleh perusahaan Eropa...',
-                'time' => '1 minggu lalu',
-                'bg' => 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=300&h=200']
-            ] as $news)
-                <div class="col-md-6 col-lg-2-4"> <!-- Custom column width if needed, fallback to col-lg-3 or similar -->
+            @forelse($articles as $article)
+                <div class="col-md-6 col-lg-2-4">
                     <div class="card h-100 border-0 shadow-sm hover-shadow transition overflow-hidden">
                         <div class="position-relative" style="height: 150px;">
-                            <img src="{{ $news['bg'] }}" alt="{{ $news['title'] }}" class="w-100 h-100 object-fit-cover">
-                            <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark opacity-25"></div>
+                            @if($article->image)
+                                <img src="{{ asset('storage/' . $article->image) }}" alt="{{ $article->title }}" class="w-100 h-100 object-fit-cover">
+                            @else
+                                <div class="w-100 h-100 bg-light d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-newspaper fa-2x text-secondary opacity-50"></i>
+                                </div>
+                            @endif
+                            <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark opacity-10"></div>
                         </div>
                         <div class="card-body p-3">
-                            <h6 class="card-title fw-bold mb-2 text-truncate-2">{{ $news['title'] }}</h6>
-                            <p class="card-text text-muted small mb-3 text-truncate-3">{{ $news['excerpt'] }}</p>
+                            <h6 class="card-title fw-bold mb-2 text-truncate-2">{{ $article->title }}</h6>
+                            <p class="card-text text-muted small mb-3 text-truncate-3">{{ Str::limit($article->excerpt, 80) }}</p>
                             <div class="d-flex justify-content-between align-items-center small text-muted">
-                                <span>{{ $news['time'] }}</span>
-                                @auth
-                                    <a href="#" class="text-decoration-none">Baca</a>
-                                @else
-                                    <a href="{{ route('login') }}" onclick="return confirm('Silakan login terlebih dahulu')" class="text-decoration-none">Baca</a>
-                                @endauth
+                                <span>{{ $article->created_at->diffForHumans() }}</span>
+                                <a href="{{ route('articles.show', $article->id) }}" class="text-decoration-none">Baca</a>
                             </div>
                         </div>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">Belum ada artikel terkini.</p>
+                </div>
+            @endforelse
         </div>
     </div>
 

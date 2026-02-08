@@ -20,7 +20,7 @@
 <div class="row justify-content-center">
     <div class="col-md-10">
         <div class="card-container">
-            <form action="{{ route('admin.trainings.update', $training->id) }}" method="POST">
+            <form action="{{ route('admin.trainings.update', $training->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="row mb-3">
@@ -43,6 +43,20 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="image" class="form-label">Gambar Background (Opsional)</label>
+                    @if($training->image)
+                        <div class="mb-2">
+                            <img src="{{ asset('storage/' . $training->image) }}" alt="Current Image" class="img-thumbnail" style="max-height: 150px">
+                        </div>
+                    @endif
+                    <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/*">
+                    <div class="form-text">Format: JPG, PNG, GIF. Maks: 2MB.</div>
+                    @error('image')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="row mb-3">
@@ -74,21 +88,32 @@
                 </div>
 
                 <div class="row mb-3">
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <label for="fee" class="form-label">Biaya (IDR)</label>
                         <input type="number" class="form-control @error('fee') is-invalid @enderror" id="fee" name="fee" value="{{ old('fee', $training->fee) }}" required>
                         @error('fee')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-6">
+                        <label for="quota" class="form-label">Kuota Peserta</label>
+                        <input type="number" class="form-control @error('quota') is-invalid @enderror" id="quota" name="quota" value="{{ old('quota', $training->quota) }}" min="0" required>
+                        <div class="form-text">Masukkan 0 untuk tidak terbatas.</div>
+                        @error('quota')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
                         <label for="start_date" class="form-label">Tanggal Mulai</label>
                         <input type="date" class="form-control @error('start_date') is-invalid @enderror" id="start_date" name="start_date" value="{{ old('start_date', $training->start_date ? $training->start_date->format('Y-m-d') : '') }}" required>
                         @error('start_date')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <label for="duration" class="form-label">Durasi</label>
                         <input type="text" class="form-control @error('duration') is-invalid @enderror" id="duration" name="duration" value="{{ old('duration', $training->duration) }}" required>
                         @error('duration')
@@ -117,6 +142,14 @@
                     <label for="syllabus" class="form-label">Silabus</label>
                     <textarea class="form-control @error('syllabus') is-invalid @enderror" id="syllabus" name="syllabus" rows="4" required>{{ old('syllabus', $training->syllabus) }}</textarea>
                     @error('syllabus')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label for="link" class="form-label">Link (URL)</label>
+                    <input type="url" class="form-control @error('link') is-invalid @enderror" id="link" name="link" value="{{ old('link', $training->link) }}" placeholder="https://example.com">
+                    @error('link')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>

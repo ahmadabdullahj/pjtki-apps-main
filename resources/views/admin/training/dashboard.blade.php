@@ -73,7 +73,7 @@
                         <div class="card-body text-center">
                             <i class="fas fa-users-cog fs-3 text-primary mb-3"></i>
                             <h6>Management User Pelatihan</h6>
-                            <a href="{{ route('admin.trainings.index') }}" class="btn btn-sm btn-outline-primary mt-2">Kelola LPK</a>
+                            <a href="{{ route('admin.training.list') }}" class="btn btn-sm btn-outline-primary mt-2">Kelola LPK</a>
                         </div>
                     </div>
                 </div>
@@ -82,7 +82,7 @@
                         <div class="card-body text-center">
                             <i class="fas fa-user fs-3 text-secondary mb-3"></i>
                             <h6>Management User</h6>
-                            <a href="#" class="btn btn-sm btn-outline-secondary mt-2">Kelola User</a>
+                            <a href="{{ route('admin.training.users') }}" class="btn btn-sm btn-outline-secondary mt-2">Kelola User</a>
                         </div>
                     </div>
                 </div>

@@ -96,8 +96,14 @@
                     <div class="group bg-white rounded-xl p-6 border border-gray-100 hover:border-gray-200 shadow hover:shadow-md transition-all">
                         <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
                             <div class="flex items-start space-x-4">
-                                <div class="w-16 h-16 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-xl">
-                                    {{ substr($job->company, 0, 1) }}
+                                <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+                                    @if($job->image)
+                                        <img src="{{ asset('storage/' . $job->image) }}" class="w-full h-full object-cover" alt="{{ $job->company }}">
+                                    @else
+                                        <div class="w-full h-full bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-xl">
+                                            {{ substr($job->company, 0, 1) }}
+                                        </div>
+                                    @endif
                                 </div>
                                 <div>
                                     <h3 class="text-xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors">

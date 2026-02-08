@@ -120,8 +120,19 @@
                                     <i class="fas fa-ellipsis-v"></i>
                                 </button>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="{{ route('admin.trainings.show', $training->id) }}"><i class="fas fa-eye me-2"></i> Detail</a></li>
+                                    <li>
+                                        <button class="dropdown-item details-toggle" 
+                                            data-id="{{ $training->id }}">
+                                            <i class="fas fa-eye me-2"></i> Detail
+                                        </button>
+                                    </li>
                                     <li><a class="dropdown-item" href="{{ route('admin.trainings.edit', $training->id) }}"><i class="fas fa-edit me-2"></i> Edit</a></li>
+                                    <li>
+                                        <a class="dropdown-item {{ empty($training->link) ? 'disabled' : '' }}" href="{{ $training->link ?? '#' }}" target="_blank">
+                                            <i class="fas fa-link me-2"></i> Link Pelatihan
+                                        </a>
+                                    </li>
+                                    <li><a class="dropdown-item" href="{{ route('trainings.show', $training->id) }}" target="_blank"><i class="fas fa-external-link-alt me-2"></i> Presentasi Publik</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         <form action="{{ route('admin.trainings.destroy', $training->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pelatihan ini?');">
@@ -131,6 +142,90 @@
                                         </form>
                                     </li>
                                 </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr id="training-details-{{ $training->id }}" class="details-row" style="display:none;">
+                        <td colspan="7">
+                            <div class="p-3 rounded border bg-light">
+                                <div class="row g-3">
+                                    <div class="col-md-8">
+                                        <div class="card-container mb-3">
+                                            <h6 class="mb-2">Informasi Pelatihan</h6>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="small text-muted">LPK / Penyelenggara</div>
+                                                    <div class="fw-semibold">{{ $training->trainingCenter->institution_name ?? '-' }}</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="small text-muted">Kategori</div>
+                                                    <div class="fw-semibold"><span class="badge bg-light text-dark border">{{ $training->category }}</span></div>
+                                                </div>
+                                                <div class="col-md-4 mt-2">
+                                                    <div class="small text-muted">Biaya</div>
+                                                    <div class="fw-semibold">Rp {{ number_format($training->fee, 0, ',', '.') }}</div>
+                                                </div>
+                                                <div class="col-md-4 mt-2">
+                                                    <div class="small text-muted">Durasi</div>
+                                                    <div class="fw-semibold">{{ $training->duration }}</div>
+                                                </div>
+                                                <div class="col-md-4 mt-2">
+                                                    <div class="small text-muted">Kuota Peserta</div>
+                                                    <div class="fw-semibold">{{ $training->quota ?? 0 }} Orang</div>
+                                                </div>
+                                                <div class="col-md-4 mt-2">
+                                                    <div class="small text-muted">Tanggal Mulai</div>
+                                                    <div class="fw-semibold">{{ $training->start_date ? $training->start_date->format('d M Y') : '-' }}</div>
+                                                </div>
+                                                <div class="col-md-4 mt-2">
+                                                    <div class="small text-muted">Instruktur</div>
+                                                    <div class="fw-semibold">{{ $training->instructor }}</div>
+                                                </div>
+                                                <div class="col-md-4 mt-2">
+                                                    <div class="small text-muted">Level</div>
+                                                    <div class="fw-semibold">{{ $training->level }}</div>
+                                                </div>
+                                                <div class="col-md-4 mt-2">
+                                                    <div class="small text-muted">Metode</div>
+                                                    <div class="fw-semibold">{{ ucfirst($training->method) }}</div>
+                                                </div>
+                                                <div class="col-md-4 mt-2">
+                                                    <div class="small text-muted">Status</div>
+                                                    @if($training->is_active)
+                                                        <span class="badge bg-success">Aktif</span>
+                                                    @else
+                                                        <span class="badge bg-secondary">Tidak Aktif</span>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-container mb-3">
+                                            <h6 class="mb-2">Deskripsi</h6>
+                                            <div class="text-muted">{!! nl2br(e($training->description)) !!}</div>
+                                        </div>
+                                        <div class="card-container">
+                                            <h6 class="mb-2">Silabus</h6>
+                                            <div class="text-muted">{!! nl2br(e($training->syllabus)) !!}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card-container">
+                                            <h6 class="mb-2">Statistik Pendaftar</h6>
+                                            <div class="d-flex align-items-center mb-3">
+                                                <div class="stat-icon bg-purple-light me-2"><i class="fas fa-users"></i></div>
+                                                <div>
+                                                    <div class="fw-bold">{{ $training->enrollments->count() }}</div>
+                                                    <small class="text-muted">Total Pendaftar</small>
+                                                </div>
+                                            </div>
+                                            <div class="alert alert-info py-2 px-3 small mb-0">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                <strong>Sistem Rekomendasi:</strong>
+                                                Pelatihan ini akan otomatis disarankan kepada kandidat yang memiliki skill yang cocok dengan <strong>Judul</strong>, <strong>Deskripsi</strong>, atau <strong>Kategori</strong> ({{ $training->category }}) pelatihan ini.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </td>
                     </tr>
@@ -147,4 +242,20 @@
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.details-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const id = this.dataset.id;
+            const row = document.getElementById('training-details-' + id);
+            const table = this.closest('table');
+            table.querySelectorAll('.details-row').forEach(function(r) {
+                if (r !== row) r.style.display = 'none';
+            });
+            row.style.display = (row.style.display === 'none' || row.style.display === '') ? '' : 'none';
+        });
+    });
+});
+</script>
 @endsection

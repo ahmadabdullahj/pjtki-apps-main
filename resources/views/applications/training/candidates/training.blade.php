@@ -9,7 +9,7 @@
         <div class="card border-0 shadow-sm sticky-top" style="top: 100px; z-index: 1000;">
             <div class="card-body p-0">
                 <div class="list-group list-group-flush rounded-3">
-                    <a href="{{ route('mitra.dashboard') }}" class="list-group-item list-group-item-action py-3">
+                    <a href="{{ route('dashboard') }}" class="list-group-item list-group-item-action py-3">
                         <i class="fas fa-home me-2"></i> Dashboard
                     </a>
                     <a href="{{ route('training.candidates.index') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('training.candidates.index') ? 'active' : '' }}">

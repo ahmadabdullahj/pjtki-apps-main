@@ -20,7 +20,7 @@
 <div class="row justify-content-center">
     <div class="col-md-10">
         <div class="card-container">
-            <form action="{{ route('admin.jobs.store') }}" method="POST">
+            <form action="{{ route('admin.jobs.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="row mb-3">
                     <div class="col-md-6">
@@ -37,6 +37,15 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="image" class="form-label">Gambar Background (Opsional)</label>
+                    <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/*">
+                    <div class="form-text">Format: JPG, PNG, GIF. Maks: 2MB.</div>
+                    @error('image')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="row mb-3">

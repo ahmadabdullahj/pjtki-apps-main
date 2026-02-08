@@ -50,8 +50,16 @@ class TrainingController extends Controller
             'level' => 'required|integer|min:1',
             'method' => 'required|in:online,offline,hybrid',
             'syllabus' => 'required|string',
+            'link' => 'nullable|url',
             'is_active' => 'boolean',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'quota' => 'required|integer|min:0',
         ]);
+
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('trainings', 'public');
+        }
 
         Training::create([
             'title' => $request->title,
@@ -65,7 +73,10 @@ class TrainingController extends Controller
             'level' => $request->level,
             'method' => $request->method,
             'syllabus' => $request->syllabus,
+            'link' => $request->link,
             'is_active' => $request->has('is_active') ? $request->is_active : true,
+            'image' => $imagePath,
+            'quota' => $request->quota,
         ]);
 
         return redirect()->route('admin.trainings.index')->with('success', 'Pelatihan berhasil ditambahkan.');
@@ -100,10 +111,13 @@ class TrainingController extends Controller
             'level' => 'required|integer|min:1',
             'method' => 'required|in:online,offline,hybrid',
             'syllabus' => 'required|string',
+            'link' => 'nullable|url',
             'is_active' => 'boolean',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'quota' => 'required|integer|min:0',
         ]);
 
-        $training->update([
+        $data = [
             'title' => $request->title,
             'training_center_id' => $request->training_center_id,
             'category' => $request->category,
@@ -115,8 +129,20 @@ class TrainingController extends Controller
             'level' => $request->level,
             'method' => $request->method,
             'syllabus' => $request->syllabus,
+            'link' => $request->link,
             'is_active' => $request->boolean('is_active'),
-        ]);
+            'quota' => $request->quota,
+        ];
+
+        if ($request->hasFile('image')) {
+            // Delete old image if exists
+            if ($training->image && \Illuminate\Support\Facades\Storage::disk('public')->exists($training->image)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($training->image);
+            }
+            $data['image'] = $request->file('image')->store('trainings', 'public');
+        }
+
+        $training->update($data);
 
         return redirect()->route('admin.trainings.index')->with('success', 'Pelatihan berhasil diperbarui.');
     }

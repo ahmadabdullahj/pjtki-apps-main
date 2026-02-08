@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Auth\AdminSessionController;
+use App\Http\Controllers\Auth\CorporateSessionController;
+use App\Http\Controllers\Auth\MitraSessionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
@@ -21,6 +24,18 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
+
+    // Admin Login
+    Route::get('admin/login', [AdminSessionController::class, 'create'])->name('admin.login');
+    Route::post('admin/login', [AdminSessionController::class, 'store'])->name('admin.login.store');
+
+    // Corporate Login
+    Route::get('corporate/login', [CorporateSessionController::class, 'create'])->name('corporate.login');
+    Route::post('corporate/login', [CorporateSessionController::class, 'store'])->name('corporate.login.store');
+
+    // Mitra Login
+    Route::get('mitra/login', [MitraSessionController::class, 'create'])->name('mitra.login');
+    Route::post('mitra/login', [MitraSessionController::class, 'store'])->name('mitra.login.store');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

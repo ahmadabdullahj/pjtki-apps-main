@@ -12,6 +12,9 @@
                     <div class="list-group-item bg-primary text-white fw-bold py-3">
                         <i class="fas fa-bars me-2"></i> Menu LPK
                     </div>
+                    <a href="{{ route('dashboard') }}" class="list-group-item list-group-item-action py-3">
+                        <i class="fas fa-home me-2"></i> Dashboard
+                    </a>
                     <a href="{{ route('mitra.profile') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ request()->routeIs('mitra.profile') ? 'active' : '' }}">
                         <i class="fas fa-building me-3 text-primary {{ request()->routeIs('mitra.profile') ? 'text-white' : '' }}"></i>
                         Profil Perusahaan

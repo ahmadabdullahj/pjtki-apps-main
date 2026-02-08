@@ -28,7 +28,31 @@ class TrainingController extends Controller
 
         $trainings = $query->latest()->paginate(9);
 
-        return view('pages.training.skill-training', compact('trainings'));
+        $recommendedTrainings = collect();
+        if (Auth::check() && Auth::user()->role === 'candidate') {
+            $user = Auth::user();
+            $skills = [];
+            
+            // Try to get skills from CandidateDetail
+            if ($user->candidateDetail && $user->candidateDetail->skills) {
+                $skills = $user->candidateDetail->skills;
+            }
+            
+            if (!empty($skills)) {
+                $recommendedTrainings = Training::where('is_active', true)
+                    ->where(function($q) use ($skills) {
+                        foreach ($skills as $skill) {
+                            $q->orWhere('title', 'like', "%$skill%")
+                              ->orWhere('description', 'like', "%$skill%")
+                              ->orWhere('category', 'like', "%$skill%");
+                        }
+                    })
+                    ->take(3)
+                    ->get();
+            }
+        }
+
+        return view('pages.training.skill-training', compact('trainings', 'recommendedTrainings'));
     }
 
     /**

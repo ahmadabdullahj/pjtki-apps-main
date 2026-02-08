@@ -12,8 +12,8 @@
                     <div class="list-group-item bg-primary text-white fw-bold py-3">
                         <i class="fas fa-bars me-2"></i> Menu Agency
                     </div>
-                    <a href="{{ route('mitra.dashboard') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ request()->routeIs('mitra.dashboard') ? 'active' : '' }}">
-                        <i class="fas fa-home me-3 text-primary {{ request()->routeIs('mitra.dashboard') ? 'text-white' : '' }}"></i>
+                    <a href="{{ route('dashboard') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <i class="fas fa-home me-3 text-primary {{ request()->routeIs('dashboard') ? 'text-white' : '' }}"></i>
                         Dashboard
                     </a>
                     <a href="{{ route('mitra.profile') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ request()->routeIs('mitra.profile') ? 'active' : '' }}">

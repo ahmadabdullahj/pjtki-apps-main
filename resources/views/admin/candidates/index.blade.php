@@ -121,7 +121,12 @@
                                     <i class="fas fa-ellipsis-v"></i>
                                 </button>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="{{ route('admin.candidates.show', $candidate->id) }}"><i class="fas fa-eye me-2"></i> Detail</a></li>
+                                    <li>
+                                        <button class="dropdown-item details-toggle" 
+                                            data-id="{{ $candidate->id }}">
+                                            <i class="fas fa-eye me-2"></i> Detail
+                                        </button>
+                                    </li>
                                     <li><a class="dropdown-item" href="{{ route('admin.candidates.edit', $candidate->id) }}"><i class="fas fa-edit me-2"></i> Edit</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
@@ -132,6 +137,81 @@
                                         </form>
                                     </li>
                                 </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr id="candidate-details-{{ $candidate->id }}" class="details-row" style="display:none;">
+                        <td colspan="6">
+                            <div class="p-3 rounded border bg-light">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <img src="https://ui-avatars.com/api/?name={{ urlencode($candidate->name) }}&size=64" class="rounded-circle me-2" alt="Avatar">
+                                            <div>
+                                                <div class="fw-bold">{{ $candidate->name }}</div>
+                                                <small class="text-muted">{{ $candidate->email }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="small text-muted mb-1">Status</div>
+                                        <div>
+                                            @if($candidate->status == 'active')
+                                                <span class="badge bg-success">Active</span>
+                                            @elseif($candidate->status == 'pending')
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            @else
+                                                <span class="badge bg-secondary">{{ ucfirst($candidate->status) }}</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="card-container mb-3">
+                                            <h6 class="mb-2">Informasi Pribadi</h6>
+                                            <div class="row">
+                                                <div class="col-md-3">
+                                                    <div class="small text-muted">ID User</div>
+                                                    <div class="fw-semibold">#{{ $candidate->id }}</div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="small text-muted">Telepon</div>
+                                                    <div class="fw-semibold">{{ $candidate->profile->phone ?? '-' }}</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="small text-muted">Alamat</div>
+                                                    <div class="fw-semibold">{{ $candidate->profile->address ?? '-' }}</div>
+                                                </div>
+                                                <div class="col-md-3 mt-2">
+                                                    <div class="small text-muted">Tanggal Lahir</div>
+                                                    <div class="fw-semibold">{{ optional(optional($candidate->participant)->birth_date)->format('d M Y') ?? '-' }}</div>
+                                                </div>
+                                                <div class="col-md-3 mt-2">
+                                                    <div class="small text-muted">Jenis Kelamin</div>
+                                                    <div class="fw-semibold">{{ optional($candidate->participant)->gender ? ucfirst($candidate->participant->gender) : '-' }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-container">
+                                            <h6 class="mb-2">Informasi Tambahan</h6>
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <div class="small text-muted">Negara Tujuan</div>
+                                                    <div class="fw-semibold">{{ $candidate->candidateDetail->preferred_countries[0] ?? '-' }}</div>
+                                                </div>
+                                                <div class="col-md-8">
+                                                    <div class="small text-muted">Keahlian</div>
+                                                    <div>
+                                                        @if(isset($candidate->candidateDetail->skills) && is_array($candidate->candidateDetail->skills))
+                                                            @foreach($candidate->candidateDetail->skills as $skill)
+                                                                <span class="badge bg-info text-dark me-1 mb-1">{{ $skill }}</span>
+                                                            @endforeach
+                                                        @else
+                                                            <span class="text-muted">-</span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </td>
                     </tr>
@@ -148,4 +228,20 @@
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.details-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const id = this.dataset.id;
+            const row = document.getElementById('candidate-details-' + id);
+            const table = this.closest('table');
+            table.querySelectorAll('.details-row').forEach(function(r) {
+                if (r !== row) r.style.display = 'none';
+            });
+            row.style.display = (row.style.display === 'none' || row.style.display === '') ? '' : 'none';
+        });
+    });
+});
+</script>
 @endsection

@@ -83,6 +83,25 @@
                                                 <i class="fas fa-calendar-alt me-2"></i> Jadwal Interview: <strong>{{ $app->interview_date->format('d M Y, H:i') }}</strong>
                                             </div>
                                         @endif
+
+                                        @php
+                                            // Mock logic: Show upskill for statuses that imply potential skill gap or need for improvement
+                                            $showUpskill = in_array($app->status, ['applied', 'rejected', 'review']);
+                                        @endphp
+                                        @if($showUpskill)
+                                            <div class="mt-3">
+                                                <div class="d-flex align-items-center p-2 bg-light rounded border border-warning border-opacity-25">
+                                                    <i class="fas fa-lightbulb text-warning fa-lg me-3 ms-2"></i>
+                                                    <div class="flex-grow-1">
+                                                        <small class="text-muted d-block lh-1">Rekomendasi Karir</small>
+                                                        <span class="fw-medium small text-dark">Tingkatkan peluang diterima dengan sertifikasi tambahan.</span>
+                                                    </div>
+                                                    <a href="{{ route('candidate.upskill.search', ['job_id' => $app->job_id]) }}" class="btn btn-sm btn-warning text-dark fw-bold ms-2">
+                                                        Upskill <i class="fas fa-arrow-right ms-1"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        @endif
                                     </div>
                                     <div class="col-md-4 text-md-end">
                                         <button class="btn btn-outline-primary mb-2 mb-md-0 w-100 w-md-auto">Lihat Detail</button>

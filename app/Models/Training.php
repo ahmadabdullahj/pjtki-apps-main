@@ -22,7 +22,10 @@ class Training extends Model
         'is_active',
         'level',
         'method',
-        'syllabus'
+        'syllabus',
+        'image',
+        'link',
+        'quota'
     ];
 
     protected $casts = [

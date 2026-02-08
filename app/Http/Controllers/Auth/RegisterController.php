@@ -8,8 +8,10 @@ use App\Models\Profile;
 use App\Models\CandidateDetail;
 use App\Models\Agency;
 use App\Models\TrainingCenter;
+use App\Models\SalesPartner;
 use App\Models\Wallet;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules;
@@ -31,6 +33,25 @@ class RegisterController extends Controller
         return view('auth.register-mitra');
     }
 
+    private function resolveReferral($referralCode)
+    {
+        if (!$referralCode) return [null, null];
+        
+        // Check SalesPartner
+        $salesPartner = SalesPartner::where('code', $referralCode)->first();
+        if ($salesPartner) return [$referralCode, $salesPartner->id];
+
+        // Check Agency
+        $agency = Agency::where('code', $referralCode)->first();
+        if ($agency) return [$referralCode, null];
+
+        // Check TrainingCenter
+        $training = TrainingCenter::where('code', $referralCode)->first();
+        if ($training) return [$referralCode, null];
+
+        return [null, null];
+    }
+
     public function registerUser(Request $request)
     {
         $request->validate([
@@ -43,8 +64,19 @@ class RegisterController extends Controller
             'gender' => ['required', 'in:L,P'],
             'address' => ['required', 'string'],
             'avatar' => ['nullable', 'image', 'max:2048'],
+            'referral_code' => ['nullable', 'string'],
             'agree_terms' => ['required', 'accepted'],
         ]);
+
+        $referredBy = null;
+        $salesPartnerId = null;
+
+        if ($request->referral_code) {
+            list($referredBy, $salesPartnerId) = $this->resolveReferral($request->referral_code);
+            if (!$referredBy) {
+                return back()->withErrors(['referral_code' => 'Kode referral tidak valid.'])->withInput();
+            }
+        }
 
         $userData = [
             'name' => $request->name,
@@ -53,6 +85,8 @@ class RegisterController extends Controller
             'role' => 'candidate',
             'status' => 'active',
             'phone' => $request->phone,
+            'referred_by' => $referredBy,
+            'sales_partner_id' => $salesPartnerId,
         ];
 
         if ($request->hasFile('avatar')) {
@@ -90,11 +124,13 @@ class RegisterController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'phone' => ['required', 'string', 'max:20'],
-            'mitra_type' => ['required', 'in:agency,training'],
+            'mitra_type' => ['required', 'in:agency,training,sales'],
             'company_name' => ['required', 'string', 'max:255'],
-            'license_number' => ['required', 'string', 'max:100'],
+            // license_number is optional for sales
+            'license_number' => ['required_unless:mitra_type,sales', 'nullable', 'string', 'max:100'],
             'address' => ['required', 'string'],
             'logo' => ['nullable', 'image', 'max:2048'],
+            'referral_code' => ['nullable', 'string'],
             'agree_terms' => ['required', 'accepted'],
         ]);
 
@@ -103,7 +139,23 @@ class RegisterController extends Controller
             $logoPath = $request->file('logo')->store('logos', 'public');
         }
 
-        $role = $request->mitra_type == 'agency' ? 'agency_partner' : 'training_partner';
+        $referredBy = null;
+        $salesPartnerId = null;
+
+        if ($request->referral_code) {
+            list($referredBy, $salesPartnerId) = $this->resolveReferral($request->referral_code);
+            if (!$referredBy) {
+                return back()->withErrors(['referral_code' => 'Kode referral tidak valid.'])->withInput();
+            }
+        }
+
+        $roleMap = [
+            'agency' => 'agency_partner',
+            'training' => 'training_partner',
+            'sales' => 'sales_partner',
+        ];
+
+        $role = $roleMap[$request->mitra_type];
 
         $user = User::create([
             'name' => $request->name,
@@ -112,16 +164,29 @@ class RegisterController extends Controller
             'role' => $role,
             'status' => 'pending', // Mitra needs verification
             'phone' => $request->phone,
+            'referred_by' => $referredBy,
+            'sales_partner_id' => $salesPartnerId,
         ]);
+
+        $mitraLabel = match($request->mitra_type) {
+            'agency' => 'Agensi',
+            'training' => 'LPK',
+            'sales' => 'Sales',
+        };
 
         Profile::create([
             'user_id' => $user->id,
             'phone' => $request->phone,
             'address' => $request->address,
-            'bio' => 'Mitra ' . ($request->mitra_type == 'agency' ? 'Agensi' : 'LPK'),
+            'bio' => 'Mitra ' . $mitraLabel,
         ]);
 
         if ($request->mitra_type == 'agency') {
+            $code = 'AG-' . strtoupper(Str::random(6));
+            while (Agency::where('code', $code)->exists()) {
+                $code = 'AG-' . strtoupper(Str::random(6));
+            }
+
             Agency::create([
                 'user_id' => $user->id,
                 'company_name' => $request->company_name,
@@ -130,8 +195,15 @@ class RegisterController extends Controller
                 'address' => $request->address,
                 'status' => 'pending',
                 'logo' => $logoPath,
+                'code' => $code,
+                'referred_by' => $referredBy,
             ]);
-        } else {
+        } elseif ($request->mitra_type == 'training') {
+            $code = 'LPK-' . strtoupper(Str::random(6));
+            while (TrainingCenter::where('code', $code)->exists()) {
+                $code = 'LPK-' . strtoupper(Str::random(6));
+            }
+
             TrainingCenter::create([
                 'user_id' => $user->id,
                 'institution_name' => $request->company_name,
@@ -140,6 +212,27 @@ class RegisterController extends Controller
                 'address' => $request->address,
                 'status' => 'pending',
                 'logo' => $logoPath,
+                'code' => $code,
+                'referred_by' => $referredBy,
+            ]);
+        } elseif ($request->mitra_type == 'sales') {
+            // Generate unique referral code
+            $code = 'SP-' . strtoupper(Str::random(6));
+            while (SalesPartner::where('code', $code)->exists()) {
+                $code = 'SP-' . strtoupper(Str::random(6));
+            }
+
+            SalesPartner::create([
+                'user_id' => $user->id,
+                'company_name' => $request->company_name, // Optional for sales, but using input
+                'code' => $code,
+                'phone' => $request->phone,
+                'address' => $request->address,
+                'status' => 'pending',
+                'commission_rate' => 10.00,
+                'total_earned' => 0,
+                'logo' => $logoPath,
+                'referred_by' => $referredBy,
             ]);
         }
 

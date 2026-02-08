@@ -73,6 +73,13 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
+                    <div class="col-md-6 mt-3">
+                        <label for="identity_no" class="form-label">NIK (Nomor Induk Kependudukan)</label>
+                        <input type="text" class="form-control @error('identity_no') is-invalid @enderror" id="identity_no" name="identity_no" value="{{ old('identity_no', $candidate->profile->identity_no ?? '') }}" maxlength="16" required>
+                        @error('identity_no')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
                 </div>
 
                 <div class="mb-3">
@@ -83,14 +90,43 @@
                     @enderror
                 </div>
 
-                <div class="mb-3">
-                    <label for="status" class="form-label">Status</label>
-                    <select class="form-select @error('status') is-invalid @enderror" id="status" name="status" required>
-                        <option value="active" {{ old('status', $candidate->status) == 'active' ? 'selected' : '' }}>Active</option>
-                        <option value="pending" {{ old('status', $candidate->status) == 'pending' ? 'selected' : '' }}>Pending</option>
-                        <option value="banned" {{ old('status', $candidate->status) == 'banned' ? 'selected' : '' }}>Banned</option>
-                    </select>
-                    @error('status')
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label for="status" class="form-label">Status Akun</label>
+                        <select class="form-select @error('status') is-invalid @enderror" id="status" name="status" required>
+                            <option value="active" {{ old('status', $candidate->status) == 'active' ? 'selected' : '' }}>Active</option>
+                            <option value="pending" {{ old('status', $candidate->status) == 'pending' ? 'selected' : '' }}>Pending</option>
+                            <option value="banned" {{ old('status', $candidate->status) == 'banned' ? 'selected' : '' }}>Banned</option>
+                        </select>
+                        @error('status')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="sales_partner_id" class="form-label">Mitra Sales (Opsional)</label>
+                        <select class="form-select @error('sales_partner_id') is-invalid @enderror" id="sales_partner_id" name="sales_partner_id">
+                            <option value="">-- Pilih Mitra Sales --</option>
+                            @foreach($salesPartners as $partner)
+                                <option value="{{ $partner->id }}" {{ old('sales_partner_id', $candidate->participant->sales_partner_id ?? '') == $partner->id ? 'selected' : '' }}>
+                                    {{ $partner->company_name ?? $partner->user->name }} ({{ $partner->code }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('sales_partner_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col-md-6">
+                        <label for="voucher_code" class="form-label">Kode Voucher (Opsional)</label>
+                        <input type="text" class="form-control @error('voucher_code') is-invalid @enderror" id="voucher_code" name="voucher_code" value="{{ old('voucher_code', $candidate->participant->voucher_code ?? '') }}">
+                        @error('voucher_code')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
@@ -102,4 +138,29 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const nikInput = document.getElementById('identity_no');
+    if (nikInput) {
+        nikInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/\D/g, '');
+            if (this.value.length !== 16 && this.value.length > 0) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+            }
+        });
+        
+        nikInput.closest('form').addEventListener('submit', function(e) {
+            if (nikInput.value.length !== 16) {
+                e.preventDefault();
+                nikInput.classList.add('is-invalid');
+                alert('Nomor KTP harus 16 digit angka.');
+                nikInput.focus();
+            }
+        });
+    }
+});
+</script>
 @endsection

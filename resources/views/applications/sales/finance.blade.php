@@ -1,98 +1,183 @@
-<x-app-layout title="Keuangan Sales">
-    <!-- Hero Section -->
-    <div class="bg-gradient-to-r from-purple-900 to-purple-800 rounded-2xl p-8 text-white mb-8 relative overflow-hidden">
-        <div class="relative z-10">
-            <h1 class="text-2xl md:text-4xl font-bold mb-4">Laporan Keuangan</h1>
-            <p class="text-purple-100 text-base md:text-lg mb-6 max-w-2xl">
-                Pantau komisi, bonus, dan pendapatan dari aktivitas sales Anda.
-            </p>
-            <div class="flex flex-wrap gap-3">
-                <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full flex items-center">
-                    <i class="fas fa-wallet text-green-300 mr-2"></i>
-                    <span class="text-sm">Komisi Cair</span>
+@extends('layouts.landing')
+
+@section('title', 'Keuangan Sales')
+
+@section('content')
+<div class="row">
+    <!-- Sidebar (Sticky) -->
+    <div class="col-lg-3 mb-4">
+        <div class="card border-0 shadow-sm sticky-top" style="top: 100px; z-index: 1000;">
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush rounded-3">
+                    <a href="{{ route('dashboard') }}" class="list-group-item list-group-item-action py-3">
+                        <i class="fas fa-home me-2"></i> Dashboard
+                    </a>
+                    
+                    <div class="list-group-item py-3 bg-light fw-bold">
+                        <i class="fas fa-users me-2"></i> Data Kandidat
+                    </div>
+                    <a href="{{ route('sales.candidates.index') }}" class="list-group-item list-group-item-action ps-5 py-2 {{ request()->routeIs('sales.candidates.index') ? 'active' : '' }} d-flex justify-content-between align-items-center">
+                        <small>Peserta Masuk</small>
+                        <span class="badge bg-primary rounded-pill">{{ $sales_stats['verifikasi'] ?? 0 }}</span>
+                    </a>
+                    <a href="{{ route('sales.candidates.training') }}" class="list-group-item list-group-item-action ps-5 py-2 {{ request()->routeIs('sales.candidates.training') ? 'active' : '' }} d-flex justify-content-between align-items-center">
+                        <small>Peserta Training</small>
+                        <span class="badge bg-warning text-dark rounded-pill">{{ $sales_stats['training'] ?? 0 }}</span>
+                    </a>
+                    <a href="{{ route('sales.candidates.flown') }}" class="list-group-item list-group-item-action ps-5 py-2 {{ request()->routeIs('sales.candidates.flown') ? 'active' : '' }} d-flex justify-content-between align-items-center">
+                        <small>Peserta Terbang</small>
+                        <span class="badge bg-success rounded-pill">{{ $sales_stats['flown'] ?? 0 }}</span>
+                    </a>
+
+                    <a href="{{ route('sales.finance') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('sales.finance') ? 'active' : '' }}">
+                        <i class="fas fa-wallet me-2"></i> Keuangan
+                    </a>
+                    <a href="{{ route('sales.reports') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('sales.reports') ? 'active' : '' }}">
+                        <i class="fas fa-chart-line me-2"></i> Laporan
+                    </a>
+                    <a href="{{ route('sales.vouchers') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('sales.vouchers') ? 'active' : '' }}">
+                        <i class="fas fa-ticket-alt me-2"></i> Voucher & Referral
+                    </a>
                 </div>
-                <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full flex items-center">
-                    <i class="fas fa-chart-line text-yellow-300 mr-2"></i>
-                    <span class="text-sm">Performa</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-lg-9">
+        <!-- Hero Section -->
+        <div class="card border-0 shadow-sm mb-4 bg-primary text-white overflow-hidden position-relative">
+            <div class="card-body p-5 position-relative z-10">
+                <h1 class="display-6 fw-bold mb-3">Laporan Keuangan</h1>
+                <p class="lead mb-4 text-white-50">
+                    Pantau komisi, bonus, dan pendapatan dari aktivitas sales Anda.
+                </p>
+                <div class="d-flex gap-2">
+                    <div class="badge bg-white bg-opacity-10 backdrop-blur-sm px-3 py-2 rounded-pill d-flex align-items-center">
+                        <i class="fas fa-wallet text-warning me-2"></i>
+                        <span>Komisi Cair</span>
+                    </div>
+                    <div class="badge bg-white bg-opacity-10 backdrop-blur-sm px-3 py-2 rounded-pill d-flex align-items-center">
+                        <i class="fas fa-chart-line text-info me-2"></i>
+                        <span>Performa</span>
+                    </div>
+                </div>
+            </div>
+            <div class="position-absolute" style="right: -20px; bottom: -40px; opacity: 0.1;">
+                <i class="fas fa-coins" style="font-size: 200px;"></i>
+            </div>
+        </div>
+
+        <!-- Klaim Fee Section -->
+        @if(count($potential_claims) > 0)
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-primary"><i class="fas fa-hand-holding-usd me-2"></i>Klaim Fee Tersedia</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Nama User</th>
+                                <th>Role</th>
+                                <th>Tanggal Daftar</th>
+                                <th>Potensi Fee</th>
+                                <th class="text-end pe-4">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($potential_claims as $p_user)
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold">{{ $p_user->name }}</div>
+                                    <small class="text-muted">{{ $p_user->email }}</small>
+                                </td>
+                                <td>
+                                    @if($p_user->role == 'candidate') <span class="badge bg-primary">Kandidat</span>
+                                    @elseif($p_user->role == 'agency_partner') <span class="badge bg-info text-dark">Agensi</span>
+                                    @elseif($p_user->role == 'training_partner') <span class="badge bg-success">LPK</span>
+                                    @elseif($p_user->role == 'sales_partner') <span class="badge bg-warning text-dark">Sales</span>
+                                    @endif
+                                </td>
+                                <td>{{ $p_user->created_at->format('d M Y') }}</td>
+                                <td class="fw-bold text-success">Rp 100.000</td>
+                                <td class="text-end pe-4">
+                                    <form action="{{ route('mitra.claim-fee') }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="source_user_id" value="{{ $p_user->id }}">
+                                        <input type="hidden" name="type" value="registration">
+                                        <button type="submit" class="btn btn-sm btn-success text-white">
+                                            <i class="fas fa-check-circle me-1"></i> Klaim
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
-        <div class="absolute -right-20 -bottom-20 opacity-10">
-            <i class="fas fa-coins text-[300px]"></i>
+        @endif
+
+        <!-- Riwayat Klaim -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold text-secondary"><i class="fas fa-history me-2"></i>Riwayat Klaim Fee</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Tanggal Klaim</th>
+                                <th>Deskripsi</th>
+                                <th>Jumlah</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($claims as $claim)
+                            <tr>
+                                <td class="ps-4">{{ $claim->created_at->format('d M Y') }}</td>
+                                <td>
+                                    <div class="fw-bold">{{ $claim->description }}</div>
+                                    <small class="text-muted">{{ $claim->type }}</small>
+                                </td>
+                                <td class="fw-bold">Rp {{ number_format($claim->amount, 0, ',', '.') }}</td>
+                                <td>
+                                    @if($claim->status == 'pending')
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    @elseif($claim->status == 'approved')
+                                        <span class="badge bg-success">Disetujui</span>
+                                    @elseif($claim->status == 'paid')
+                                        <span class="badge bg-primary">Dibayar</span>
+                                    @elseif($claim->status == 'rejected')
+                                        <span class="badge bg-danger">Ditolak</span>
+                                    @endif
+                                </td>
+                                <td class="text-end pe-4 text-muted small">
+                                    {{ $claim->status == 'pending' ? 'Menunggu verifikasi admin' : '-' }}
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="fas fa-file-invoice-dollar fs-1 mb-3 d-block opacity-25"></i>
+                                    Belum ada riwayat klaim fee.
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-end p-3">
+                    {{ $claims->links() }}
+                </div>
+            </div>
         </div>
     </div>
-
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <!-- Total Komisi -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center">
-            <div class="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center text-green-600 mr-4">
-                <i class="fas fa-money-bill-wave text-2xl"></i>
-            </div>
-            <div>
-                <p class="text-gray-500 text-sm font-medium">Total Komisi</p>
-                <h3 class="text-2xl font-bold text-gray-900">Rp 0</h3>
-                <span class="text-green-600 text-xs font-medium"><i class="fas fa-arrow-up"></i> 0% bulan ini</span>
-            </div>
-        </div>
-
-        <!-- Pending Komisi -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center">
-            <div class="w-16 h-16 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-600 mr-4">
-                <i class="fas fa-hourglass-half text-2xl"></i>
-            </div>
-            <div>
-                <p class="text-gray-500 text-sm font-medium">Komisi Pending</p>
-                <h3 class="text-2xl font-bold text-gray-900">Rp 0</h3>
-                <span class="text-yellow-600 text-xs font-medium">Menunggu pencairan</span>
-            </div>
-        </div>
-
-        <!-- Total Penjualan -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center">
-            <div class="w-16 h-16 rounded-full bg-purple-50 flex items-center justify-center text-purple-600 mr-4">
-                <i class="fas fa-shopping-cart text-2xl"></i>
-            </div>
-            <div>
-                <p class="text-gray-500 text-sm font-medium">Total Penjualan</p>
-                <h3 class="text-2xl font-bold text-gray-900">0</h3>
-                <span class="text-gray-400 text-xs font-medium">Kandidat direkrut</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Transaction Table -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-            <h3 class="text-lg font-bold text-gray-800">Riwayat Komisi</h3>
-            <button class="text-purple-600 hover:text-purple-800 text-sm font-medium">
-                Lihat Semua <i class="fas fa-arrow-right ml-1"></i>
-            </button>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-gray-50 text-gray-600 text-sm uppercase tracking-wider">
-                        <th class="px-6 py-4 font-semibold">Tanggal</th>
-                        <th class="px-6 py-4 font-semibold">Keterangan</th>
-                        <th class="px-6 py-4 font-semibold">Tipe</th>
-                        <th class="px-6 py-4 font-semibold text-right">Jumlah</th>
-                        <th class="px-6 py-4 font-semibold text-center">Status</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <tr>
-                        <td colspan="5" class="px-6 py-8 text-center text-gray-500">
-                            <div class="flex flex-col items-center justify-center">
-                                <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-                                    <i class="fas fa-file-invoice-dollar text-gray-400 text-xl"></i>
-                                </div>
-                                <p>Belum ada data komisi tersedia.</p>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</x-app-layout>
+</div>
+@endsection

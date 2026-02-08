@@ -9,7 +9,37 @@ class Participant extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
+    public const STATUS_REGISTER = 'register';
+    public const STATUS_VERIFICATION = 'verifikasi';
+    public const STATUS_TRAINING = 'training';
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_FLOWN = 'flown';
+
+    protected $fillable = [
+        'user_id',
+        'name',
+        'email',
+        'phone',
+        'address',
+        'gender',
+        'photo',
+        'agency_id',
+        'training_center_id',
+        'country_id',
+        'birth_date',
+        'birth_place',
+        'training_start_date',
+        'training_end_date',
+        'flight_date',
+        'approved_at',
+        'rejected_at',
+        'total_fee',
+        'paid_amount',
+        'status',
+        'referred_by',
+        'sales_partner_id',
+        'voucher_code',
+    ];
 
     protected $casts = [
         'birth_date' => 'date',
@@ -42,5 +72,13 @@ class Participant extends Model
         return $this->belongsTo(Country::class);
     }
 
-    // Add other relationships as needed based on the migration
+    public function salesPartner()
+    {
+        return $this->belongsTo(SalesPartner::class);
+    }
+
+    public function trainingEnrollments()
+    {
+        return $this->hasMany(TrainingEnrollment::class, 'candidate_id', 'id');
+    }
 }

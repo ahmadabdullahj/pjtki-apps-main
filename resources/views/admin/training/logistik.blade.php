@@ -17,10 +17,48 @@
     <a href="{{ route('admin.training.dashboard') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i> Kembali</a>
 </div>
 
-<div class="card-container text-center py-5">
-    <i class="fas fa-truck fa-4x text-secondary mb-3"></i>
-    <h3>Modul Manager Logistik</h3>
-    <p class="text-muted">Fitur ini sedang dalam pengembangan.</p>
-    <button class="btn btn-primary mt-3" disabled>Kelola Aset (Coming Soon)</button>
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0">Perlengkapan</h5></div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    @forelse($equipment as $e)
+                        <li class="list-group-item">{{ $e['name'] }}</li>
+                    @empty
+                        <li class="list-group-item text-muted">Belum ada data perlengkapan</li>
+                    @endforelse
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0">Pengiriman</h5></div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    @forelse($shipments as $s)
+                        <li class="list-group-item">{{ $s['code'] }} • {{ $s['status'] }}</li>
+                    @empty
+                        <li class="list-group-item text-muted">Belum ada data pengiriman</li>
+                    @endforelse
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0">Jadwal Keberangkatan</h5></div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    @forelse($schedules as $sc)
+                        <li class="list-group-item">{{ $sc['date'] }} • {{ $sc['route'] }}</li>
+                    @empty
+                        <li class="list-group-item text-muted">Belum ada jadwal</li>
+                    @endforelse
+                </ul>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection

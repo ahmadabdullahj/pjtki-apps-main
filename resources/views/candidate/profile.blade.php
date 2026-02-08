@@ -94,6 +94,14 @@
                                 <label class="text-muted small mb-1">Nomor Identitas (KTP/Paspor)</label>
                                 <p class="fw-medium mb-0">{{ $user->profile->identity_no ?? '-' }}</p>
                             </div>
+                            <div class="col-md-6">
+                                <label class="text-muted small mb-1">Tempat Lahir</label>
+                                <p class="fw-medium mb-0">{{ $participant?->birth_place ?? '-' }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted small mb-1">Tanggal Lahir</label>
+                                <p class="fw-medium mb-0">{{ $participant?->birth_date ? \Carbon\Carbon::parse($participant->birth_date)->format('d F Y') : '-' }}</p>
+                            </div>
                             <div class="col-12">
                                 <label class="text-muted small mb-1">Alamat Lengkap</label>
                                 <p class="fw-medium mb-0">{{ $user->profile->address ?? '-' }}</p>
@@ -169,15 +177,18 @@
                                         <div class="flex-grow-1 border-bottom pb-4">
                                             <div class="d-flex justify-content-between mb-1">
                                                 <h6 class="fw-bold mb-0">{{ $exp->title }}</h6>
-                                                <div class="dropdown">
-                                                    <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown">
-                                                        <i class="fas fa-ellipsis-v"></i>
+                                                <div class="d-flex gap-2">
+                                                <button class="btn btn-sm btn-light text-warning" onclick='editExperience(@json($exp, JSON_HEX_APOS))' title="Edit">
+                                                    <i class="fas fa-pen"></i>
+                                                </button>
+                                                <form action="{{ route('candidate.experience.destroy', $exp->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengalaman ini?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-light text-danger" title="Hapus">
+                                                        <i class="fas fa-trash"></i>
                                                     </button>
-                                                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow">
-                                                        <li><a class="dropdown-item" href="#">Edit</a></li>
-                                                        <li><a class="dropdown-item text-danger" href="#">Hapus</a></li>
-                                                    </ul>
-                                                </div>
+                                                </form>
+                                            </div>
                                             </div>
                                             <p class="fw-medium text-dark mb-1">{{ $exp->company }} <span class="text-muted mx-1">•</span> <span class="text-muted small">{{ $exp->location }}</span></p>
                                             <p class="text-muted small mb-2">
@@ -221,14 +232,17 @@
                                     <div class="flex-grow-1 border-bottom pb-4">
                                         <div class="d-flex justify-content-between mb-1">
                                             <h6 class="fw-bold mb-0">{{ $edu->institution }}</h6>
-                                            <div class="dropdown">
-                                                <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown">
-                                                    <i class="fas fa-ellipsis-v"></i>
+                                            <div class="d-flex gap-2">
+                                                <button class="btn btn-sm btn-light text-warning" onclick='editEducation(@json($edu, JSON_HEX_APOS))' title="Edit">
+                                                    <i class="fas fa-pen"></i>
                                                 </button>
-                                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow">
-                                                    <li><a class="dropdown-item" href="#">Edit</a></li>
-                                                    <li><a class="dropdown-item text-danger" href="#">Hapus</a></li>
-                                                </ul>
+                                                <form action="{{ route('candidate.education.destroy', $edu->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pendidikan ini?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-light text-danger" title="Hapus">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
                                             </div>
                                         </div>
                                         <p class="fw-medium text-dark mb-1">{{ $edu->degree }} - {{ $edu->field_of_study }}</p>
@@ -253,7 +267,7 @@
         </div>
     </div>
 
-<!-- Modals (Placeholders for CRUD functionality) -->
+<!-- Modals -->
 
 <!-- Edit Profile Modal -->
 <div class="modal fade" id="editProfileModal" tabindex="-1">
@@ -276,16 +290,73 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Bio Singkat</label>
-                        <textarea class="form-control" name="bio" rows="2">{{ $user->profile->bio ?? '' }}</textarea>
+                        <textarea class="form-control" name="bio" rows="2">{{ $user->profile?->bio ?? '' }}</textarea>
                     </div>
-                     <div class="mb-3">
+                    <div class="mb-3">
                         <label class="form-label">Nomor Telepon</label>
-                        <input type="text" class="form-control" name="phone" value="{{ $user->profile->phone ?? $user->phone }}">
+                        <input type="text" class="form-control" name="phone" value="{{ $user->profile?->phone ?? $user->phone }}">
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Alamat</label>
-                        <textarea class="form-control" name="address" rows="3">{{ $user->profile->address ?? '' }}</textarea>
+                        <textarea class="form-control" name="address" rows="3">{{ $user->profile?->address ?? '' }}</textarea>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nomor Identitas (KTP/Paspor)</label>
+                        <input type="text" class="form-control" name="identity_no" id="identity_no" value="{{ $user->profile?->identity_no ?? '' }}" maxlength="16" required>
+                        <small class="text-danger d-none" id="identity_no_error">Nomor identitas harus 16 digit angka.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tempat Lahir</label>
+                        <input type="text" class="form-control" name="birth_place" value="{{ $participant?->birth_place ?? '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tanggal Lahir</label>
+                        <input type="date" class="form-control" name="birth_date" value="{{ $participant?->birth_date ? \Carbon\Carbon::parse($participant->birth_date)->format('Y-m-d') : '' }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Simpan Perubahan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Skills Modal -->
+<div class="modal fade" id="editSkillsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Keahlian & Preferensi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ route('candidate.skills.update') }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                        <label class="form-label">Keahlian (Skills)</label>
+                        <div class="form-text text-muted mb-2">Pisahkan dengan koma (contoh: Bahasa Jepang, Welder, Caregiver)</div>
+                        <input type="text" class="form-control" name="skills" value="{{ $candidateDetail && $candidateDetail->skills ? implode(', ', $candidateDetail->skills) : '' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Negara Tujuan Preferensi</label>
+                        @php
+                            $countries = ['Jepang', 'Korea Selatan', 'Taiwan', 'Hong Kong', 'Singapura', 'Malaysia', 'Polandia', 'Australia', 'Jerman', 'Arab Saudi'];
+                            $selectedCountries = $candidateDetail && $candidateDetail->preferred_countries ? $candidateDetail->preferred_countries : [];
+                        @endphp
+                        <div class="row g-2">
+                            @foreach($countries as $country)
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="preferred_countries[]" value="{{ $country }}" id="country_{{ Str::slug($country) }}" {{ in_array($country, $selectedCountries) ? 'checked' : '' }}>
+                                        <label class="form-check-label" for="country_{{ Str::slug($country) }}">
+                                            {{ $country }}
+                                        </label>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    
                     <button type="submit" class="btn btn-primary w-100">Simpan Perubahan</button>
                 </form>
             </div>
@@ -313,9 +384,19 @@
                         <label class="form-label">Nomor Identitas (KTP/Paspor)</label>
                         <input type="text" class="form-control" name="identity_no" value="{{ $user->profile->identity_no ?? '' }}">
                     </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Tempat Lahir</label>
+                            <input type="text" class="form-control" name="birth_place" value="{{ $participant?->birth_place ?? '' }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Tanggal Lahir</label>
+                            <input type="date" class="form-control" name="birth_date" value="{{ $participant?->birth_date ? \Carbon\Carbon::parse($participant->birth_date)->format('Y-m-d') : '' }}">
+                        </div>
+                    </div>
                     <div class="mb-3">
                         <label class="form-label">Alamat</label>
-                        <textarea class="form-control" name="address" rows="3">{{ $user->profile->address ?? '' }}</textarea>
+                        <textarea class="form-control" name="address" rows="3">{{ $user->profile?->address ?? '' }}</textarea>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Simpan Perubahan</button>
                 </form>
@@ -333,26 +414,92 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form>
+                <form action="{{ route('candidate.experience.store') }}" method="POST">
+                    @csrf
                     <div class="mb-3">
                         <label class="form-label">Posisi / Jabatan</label>
-                        <input type="text" class="form-control" placeholder="Contoh: Staff Gudang">
+                        <input type="text" class="form-control" name="title" placeholder="Contoh: Staff Gudang" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Perusahaan</label>
-                        <input type="text" class="form-control" placeholder="Nama Perusahaan">
+                        <input type="text" class="form-control" name="company" placeholder="Nama Perusahaan" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Lokasi</label>
+                        <input type="text" class="form-control" name="location" placeholder="Contoh: Jakarta">
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">
                             <label class="form-label">Mulai</label>
-                            <input type="date" class="form-control">
+                            <input type="date" class="form-control" name="start_date" required>
                         </div>
                         <div class="col-6">
                             <label class="form-label">Selesai</label>
-                            <input type="date" class="form-control">
+                            <input type="date" class="form-control" name="end_date">
                         </div>
                     </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="is_current" id="is_current" value="1">
+                        <label class="form-check-label" for="is_current">
+                            Masih Bekerja di Sini
+                        </label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Deskripsi</label>
+                        <textarea class="form-control" name="description" rows="3" placeholder="Deskripsi pekerjaan..."></textarea>
+                    </div>
                     <button type="submit" class="btn btn-primary w-100">Simpan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Experience Modal -->
+<div class="modal fade" id="editExperienceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Pengalaman Kerja</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editExperienceForm" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="mb-3">
+                        <label class="form-label">Posisi / Jabatan</label>
+                        <input type="text" class="form-control" name="title" id="edit_exp_title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Perusahaan</label>
+                        <input type="text" class="form-control" name="company" id="edit_exp_company" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Lokasi</label>
+                        <input type="text" class="form-control" name="location" id="edit_exp_location">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Mulai</label>
+                            <input type="date" class="form-control" name="start_date" id="edit_exp_start_date" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Selesai</label>
+                            <input type="date" class="form-control" name="end_date" id="edit_exp_end_date">
+                        </div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="is_current" id="edit_exp_is_current" value="1">
+                        <label class="form-check-label" for="edit_exp_is_current">
+                            Masih Bekerja di Sini
+                        </label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Deskripsi</label>
+                        <textarea class="form-control" name="description" id="edit_exp_description" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Simpan Perubahan</button>
                 </form>
             </div>
         </div>
@@ -368,26 +515,94 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <form>
+                <form action="{{ route('candidate.education.store') }}" method="POST">
+                    @csrf
                     <div class="mb-3">
                         <label class="form-label">Nama Institusi / Sekolah</label>
-                        <input type="text" class="form-control" placeholder="Contoh: SMK Negeri 1 Jakarta">
+                        <input type="text" class="form-control" name="institution" placeholder="Contoh: SMK Negeri 1 Jakarta" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Jurusan</label>
-                        <input type="text" class="form-control" placeholder="Contoh: Teknik Mesin">
+                        <input type="text" class="form-control" name="field_of_study" placeholder="Contoh: Teknik Mesin" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Jenjang</label>
-                        <select class="form-select">
-                            <option>SD</option>
-                            <option>SMP</option>
-                            <option>SMA/SMK</option>
-                            <option>Diploma</option>
-                            <option>Sarjana</option>
+                        <select class="form-select" name="degree" required>
+                            <option value="SD">SD</option>
+                            <option value="SMP">SMP</option>
+                            <option value="SMA/SMK">SMA/SMK</option>
+                            <option value="Diploma">Diploma</option>
+                            <option value="Sarjana">Sarjana</option>
+                            <option value="Magister">Magister</option>
                         </select>
                     </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Mulai</label>
+                            <input type="date" class="form-control" name="start_date" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Selesai</label>
+                            <input type="date" class="form-control" name="end_date">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Deskripsi (Opsional)</label>
+                        <textarea class="form-control" name="description" rows="3"></textarea>
+                    </div>
                     <button type="submit" class="btn btn-primary w-100">Simpan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Education Modal -->
+<div class="modal fade" id="editEducationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Pendidikan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editEducationForm" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="mb-3">
+                        <label class="form-label">Nama Institusi / Sekolah</label>
+                        <input type="text" class="form-control" name="institution" id="edit_edu_institution" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Jurusan</label>
+                        <input type="text" class="form-control" name="field_of_study" id="edit_edu_field_of_study" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Jenjang</label>
+                        <select class="form-select" name="degree" id="edit_edu_degree" required>
+                            <option value="SD">SD</option>
+                            <option value="SMP">SMP</option>
+                            <option value="SMA/SMK">SMA/SMK</option>
+                            <option value="Diploma">Diploma</option>
+                            <option value="Sarjana">Sarjana</option>
+                            <option value="Magister">Magister</option>
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Mulai</label>
+                            <input type="date" class="form-control" name="start_date" id="edit_edu_start_date" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Selesai</label>
+                            <input type="date" class="form-control" name="end_date" id="edit_edu_end_date">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Deskripsi (Opsional)</label>
+                        <textarea class="form-control" name="description" id="edit_edu_description" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Simpan Perubahan</button>
                 </form>
             </div>
         </div>
@@ -444,5 +659,90 @@
             })
         })
     });
+
+    // Function to populate Edit Experience Modal
+    function editExperience(data) {
+        document.getElementById('edit_exp_title').value = data.title;
+        document.getElementById('edit_exp_company').value = data.company;
+        document.getElementById('edit_exp_location').value = data.location;
+        
+        // Fix date format for input type="date"
+        if (data.start_date) {
+            document.getElementById('edit_exp_start_date').value = data.start_date.substring(0, 10);
+        }
+        if (data.end_date) {
+            document.getElementById('edit_exp_end_date').value = data.end_date.substring(0, 10);
+        } else {
+            document.getElementById('edit_exp_end_date').value = '';
+        }
+        
+        document.getElementById('edit_exp_description').value = data.description;
+        document.getElementById('edit_exp_is_current').checked = data.is_current == 1;
+        
+        // Update Form Action
+        document.getElementById('editExperienceForm').action = "{{ url('candidate/experience') }}/" + data.id;
+        
+        // Show Modal
+        new bootstrap.Modal(document.getElementById('editExperienceModal')).show();
+    }
+
+    // Function to populate Edit Education Modal
+    function editEducation(data) {
+        document.getElementById('edit_edu_institution').value = data.institution;
+        document.getElementById('edit_edu_field_of_study').value = data.field_of_study;
+        document.getElementById('edit_edu_degree').value = data.degree;
+        
+        // Fix date format for input type="date"
+        if (data.start_date) {
+            document.getElementById('edit_edu_start_date').value = data.start_date.substring(0, 10);
+        }
+        if (data.end_date) {
+            document.getElementById('edit_edu_end_date').value = data.end_date.substring(0, 10);
+        } else {
+            document.getElementById('edit_edu_end_date').value = '';
+        }
+        
+        document.getElementById('edit_edu_description').value = data.description;
+        
+        // Update Form Action
+        document.getElementById('editEducationForm').action = "{{ url('candidate/education') }}/" + data.id;
+        
+        // Show Modal
+        new bootstrap.Modal(document.getElementById('editEducationModal')).show();
+    }
 </script>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const nikInput = document.getElementById('identity_no');
+        const nikError = document.getElementById('identity_no_error');
+
+        if (nikInput) {
+            nikInput.addEventListener('input', function(e) {
+                // Remove non-numeric characters
+                this.value = this.value.replace(/\D/g, '');
+                
+                // Show/hide error message
+                if (this.value.length !== 16 && this.value.length > 0) {
+                    nikError.classList.remove('d-none');
+                } else {
+                    nikError.classList.add('d-none');
+                }
+            });
+
+            // Prevent form submission if invalid
+            const form = nikInput.closest('form');
+            form.addEventListener('submit', function(e) {
+                if (nikInput.value.length !== 16) {
+                    e.preventDefault();
+                    nikError.classList.remove('d-none');
+                    nikInput.focus();
+                    alert('Nomor identitas harus 16 digit angka.');
+                }
+            });
+        }
+    });
+</script>
+@endpush

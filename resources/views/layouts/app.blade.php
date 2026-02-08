@@ -457,6 +457,15 @@
                             </a>
                         </li>
 
+                        {{-- Artikel --}}
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('admin.articles.index') ? 'active' : '' }}" href="{{ route('admin.articles.index') }}">
+                                <i class="fas fa-newspaper text-white"></i>
+                                <span class="nav-text">Kelola Artikel</span>
+                                <span class="badge bg-danger ms-auto">{{ \App\Models\Article::count() }}</span>
+                            </a>
+                        </li>
+
                         <div class="sidebar-heading text-muted small px-3 mt-3 mb-1 nav-text">MANAJEMEN UTAMA</div>
                         
                         {{-- 1. Manager Sales --}}
@@ -467,6 +476,9 @@
                             </a>
                             <div class="collapse {{ Request::is('admin/sales*') ? 'show' : '' }}" id="salesSubmenu">
                                 <ul class="nav flex-column">
+                                    <li class="nav-item">
+                                        <a class="nav-link {{ Request::routeIs('admin.sales-partners.index') ? 'active' : '' }}" href="{{ route('admin.sales-partners.index') }}">Mitra Sales</a>
+                                    </li>
                                     <li class="nav-item">
                                         <a class="nav-link {{ Request::routeIs('admin.sales.users') ? 'active' : '' }}" href="{{ route('admin.sales.users') }}">Kelola Sales User</a>
                                     </li>
@@ -519,6 +531,9 @@
                             <div class="collapse {{ Request::is('admin/agency*') ? 'show' : '' }}" id="agencySubmenu">
                                 <ul class="nav flex-column">
                                     <li class="nav-item">
+                                        <a class="nav-link {{ Request::routeIs('admin.agency-partners.index') ? 'active' : '' }}" href="{{ route('admin.agency-partners.index') }}">Mitra Agensi</a>
+                                    </li>
+                                    <li class="nav-item">
                                         <a class="nav-link {{ Request::routeIs('admin.agencies.index') ? 'active' : '' }}" href="{{ route('admin.agencies.index') }}">Kelola Agensi/P3MI</a>
                                     </li>
                                     <li class="nav-item">
@@ -542,6 +557,9 @@
                             </a>
                             <div class="collapse {{ Request::is('admin/training*') ? 'show' : '' }}" id="lpkSubmenu">
                                 <ul class="nav flex-column">
+                                    <li class="nav-item">
+                                        <a class="nav-link {{ Request::routeIs('admin.training-partners.index') ? 'active' : '' }}" href="{{ route('admin.training-partners.index') }}">Mitra Training</a>
+                                    </li>
                                     <li class="nav-item">
                                         <a class="nav-link {{ Request::routeIs('admin.trainings.index') ? 'active' : '' }}" href="{{ route('admin.trainings.index') }}">Kelola LPK</a>
                                     </li>
@@ -573,6 +591,27 @@
                         </li>
                     
                     {{-- ROLE-SPECIFIC MENUS FOR OTHER USERS --}}
+                    @elseif($user->role == 'finance')
+                        <div class="sidebar-heading text-muted small px-3 mt-3 mb-1 nav-text">MANAGER KEUANGAN</div>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::routeIs('admin.finance.index') ? 'active' : '' }}" href="{{ route('admin.finance.index') }}">
+                                <i class="fas fa-tachometer-alt text-success"></i>
+                                <span class="nav-text">Dashboard Keuangan</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('admin.finance.index') }}">
+                                <i class="fas fa-exchange-alt text-success"></i>
+                                <span class="nav-text">Transaksi</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('admin.finance.index') }}">
+                                <i class="fas fa-cogs text-success"></i>
+                                <span class="nav-text">Pengaturan</span>
+                            </a>
+                        </li>
+
                     @elseif($user->role == 'sales')
                         <li class="nav-item">
                             <a class="nav-link" href="#">

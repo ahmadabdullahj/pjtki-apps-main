@@ -43,6 +43,10 @@
                     <td>{{ $training->duration }}</td>
                 </tr>
                 <tr>
+                    <th>Kuota Peserta</th>
+                    <td>{{ $training->quota ?? 0 }} Orang</td>
+                </tr>
+                <tr>
                     <th>Tanggal Mulai</th>
                     <td>{{ $training->start_date ? $training->start_date->format('d M Y') : '-' }}</td>
                 </tr>
@@ -88,6 +92,10 @@
                 </div>
             </div>
             
+            <a href="{{ $training->link ?? '#' }}" target="_blank" class="btn btn-primary w-100 mb-2 {{ empty($training->link) ? 'disabled' : '' }}">
+                <i class="fas fa-link me-2"></i> Lanjutkan Belajar
+            </a>
+
             <a href="{{ route('admin.trainings.edit', $training->id) }}" class="btn btn-warning w-100 mb-2"><i class="fas fa-edit me-2"></i> Edit Pelatihan</a>
             
             <form action="{{ route('admin.trainings.destroy', $training->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pelatihan ini?');">
@@ -101,12 +109,38 @@
             <h5 class="mb-3">Peserta Terbaru</h5>
             <ul class="list-group list-group-flush">
                 @forelse($training->enrollments->take(5) as $enrollment)
+                    @php
+                        $statusClass = match($enrollment->status) {
+                            'daftar_pelatihan' => 'bg-secondary',
+                            'proses' => 'bg-info text-dark',
+                            'training' => 'bg-primary',
+                            'lolos' => 'bg-success',
+                            'tidak_lolos' => 'bg-danger',
+                            'pending' => 'bg-warning text-dark',
+                            'active' => 'bg-primary',
+                            'completed' => 'bg-success',
+                            'dropped' => 'bg-danger',
+                            default => 'bg-light text-dark border'
+                        };
+                        $statusLabel = match($enrollment->status) {
+                            'daftar_pelatihan' => 'Daftar',
+                            'proses' => 'Proses',
+                            'training' => 'Training',
+                            'lolos' => 'Lolos',
+                            'tidak_lolos' => 'Gagal',
+                            'pending' => 'Pending',
+                            'active' => 'Aktif',
+                            'completed' => 'Selesai',
+                            'dropped' => 'Gugur',
+                            default => ucfirst($enrollment->status ?? '-')
+                        };
+                    @endphp
                     <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
                         <div>
                             <div class="fw-bold">{{ $enrollment->candidate->name ?? 'User Deleted' }}</div>
                             <small class="text-muted">{{ $enrollment->created_at->format('d M Y') }}</small>
                         </div>
-                        <span class="badge bg-light text-dark border">{{ ucfirst($enrollment->status) }}</span>
+                        <span class="badge {{ $statusClass }}">{{ $statusLabel }}</span>
                     </li>
                 @empty
                     <li class="list-group-item px-0 text-center text-muted">Belum ada peserta.</li>

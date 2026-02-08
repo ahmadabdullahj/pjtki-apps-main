@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Models;
-
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -11,12 +11,13 @@ class SalesPartner extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = [
-        'documents' => 'array',
-    ];
-
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function participants()
+    {
+        return $this->hasMany(Participant::class, 'sales_partner_id');
     }
 }

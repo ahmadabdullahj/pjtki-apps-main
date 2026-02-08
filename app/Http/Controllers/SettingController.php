@@ -16,7 +16,8 @@ class SettingController extends Controller
 
     public function update(Request $request)
     {
-        $data = $request->except(['_token', '_method']);
+        $data = $request->except(['_token', '_method', 'group']);
+        $group = $request->input('group', 'general');
 
         foreach ($data as $key => $value) {
             if ($request->hasFile($key)) {
@@ -28,7 +29,7 @@ class SettingController extends Controller
             } else {
                 Setting::updateOrCreate(
                     ['key' => $key], 
-                    ['value' => $value, 'type' => 'text', 'group' => 'general']
+                    ['value' => $value, 'type' => 'text', 'group' => $group]
                 );
             }
         }

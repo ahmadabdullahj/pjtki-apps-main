@@ -32,6 +32,53 @@
             </div>
         </div>
 
+        <!-- Recommended Section -->
+        @if(isset($recommendedTrainings) && $recommendedTrainings->count() > 0)
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 flex items-center text-gray-800">
+                <i class="fas fa-star text-yellow-400 mr-3"></i> Rekomendasi Untuk Anda
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach($recommendedTrainings as $training)
+                <div class="bg-gradient-to-br from-yellow-50 to-white rounded-2xl shadow-md border border-yellow-200 overflow-hidden hover:shadow-lg transition-shadow relative">
+                    <div class="absolute top-4 right-4 bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                        Rekomendasi
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-yellow-100 text-yellow-700 flex items-center justify-center mr-4">
+                                <i class="fas fa-medal"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-900">{{ $training->title }}</h3>
+                                <p class="text-sm text-gray-500">{{ $training->duration }} • Rp {{ number_format($training->fee, 0, ',', '.') }}</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-5 text-sm">{{ Str::limit($training->description, 100) }}</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <i class="fas fa-users text-gray-400 mr-2 text-sm"></i>
+                                <span class="text-xs text-gray-500">Level {{ $training->level }}</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <form action="{{ route('candidate.trainings.buy', $training->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg transition-colors">
+                                        Daftar
+                                    </button>
+                                </form>
+                                <a href="{{ route('trainings.show', $training->id) }}" class="text-gray-600 hover:text-blue-600 font-medium text-sm flex items-center bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors">
+                                    Detail
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
         <!-- Skills Training Programs -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
             @forelse($trainings as $training)

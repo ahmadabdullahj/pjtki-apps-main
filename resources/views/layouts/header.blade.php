@@ -208,7 +208,7 @@
                             <i class="fas fa-users w-5 h-5 mr-3 text-blue-500"></i> Kelola User
                         </a>
                         @elseif(Auth::user()->role === 'agency_partner')
-                        <a href="{{ route('mitra.dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                        <a href="{{ route('dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
                             <i class="fas fa-tachometer-alt w-5 h-5 mr-3 text-blue-500"></i> Dashboard
                         </a>
                         <a href="{{ route('mitra.profile') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
@@ -218,7 +218,7 @@
                             <i class="fas fa-folder-open w-5 h-5 mr-3 text-blue-500"></i> Dokumen Agency
                         </a>
                         @elseif(Auth::user()->role === 'sales_partner')
-                        <a href="{{ route('mitra.dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                        <a href="{{ route('dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
                             <i class="fas fa-tachometer-alt w-5 h-5 mr-3 text-blue-500"></i> Dashboard
                         </a>
                         <a href="{{ route('mitra.profile') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
@@ -228,7 +228,7 @@
                             <i class="fas fa-folder-open w-5 h-5 mr-3 text-blue-500"></i> Dokumen Sales
                         </a>
                         @elseif(Auth::user()->role === 'training_partner')
-                        <a href="{{ route('mitra.dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                        <a href="{{ route('dashboard') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
                             <i class="fas fa-tachometer-alt w-5 h-5 mr-3 text-blue-500"></i> Dashboard
                         </a>
                         <a href="{{ route('mitra.profile') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
@@ -279,6 +279,9 @@
                             <a href="{{ route('login') }}" class="px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors">
                                 <i class="fas fa-sign-in-alt mr-1"></i> Login
                             </a>
+                            <a href="{{ route('corporate.login') }}" class="px-4 py-2 text-sm font-medium text-indigo-600 hover:text-indigo-800 transition-colors">
+                                <i class="fas fa-building mr-1"></i> Login Corporate
+                            </a>
                             <a href="{{ route('register') }}" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
                                 <i class="fas fa-user-plus mr-1"></i> Registration
                             </a>
@@ -305,8 +308,14 @@
                                 <div class="px-4 py-2 border-b border-gray-100">
                                     <p class="text-sm font-medium text-gray-900">Menu Daftar</p>
                                 </div>
+                                <a href="{{ route('corporate.login') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                    <i class="fas fa-building w-5 h-5 mr-3 text-indigo-500"></i> Login Corporate
+                                </a>
+                                <a href="{{ route('mitra.login') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
+                                    <i class="fas fa-handshake w-5 h-5 mr-3 text-green-500"></i> Login Mitra
+                                </a>
                                 <a href="{{ route('register') }}" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
-                                    <i class="fas fa-handshake w-5 h-5 mr-3 text-blue-500"></i> Daftar sebagai Mitra
+                                    <i class="fas fa-user-plus w-5 h-5 mr-3 text-blue-500"></i> Daftar sebagai Mitra
                                 </a>
                                 <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">
                                     <i class="fas fa-question-circle w-5 h-5 mr-3 text-blue-500"></i> Cara Daftar

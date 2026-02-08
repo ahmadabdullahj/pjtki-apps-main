@@ -42,7 +42,8 @@ class CandidateController extends Controller
 
     public function create()
     {
-        return view('admin.candidates.create');
+        $salesPartners = \App\Models\SalesPartner::with('user')->get();
+        return view('admin.candidates.create', compact('salesPartners'));
     }
 
     public function store(Request $request)
@@ -54,6 +55,8 @@ class CandidateController extends Controller
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string',
             'status' => 'required|in:active,pending,banned',
+            'sales_partner_id' => 'nullable|exists:sales_partners,id',
+            'voucher_code' => 'nullable|string|max:50',
         ]);
 
         $user = User::create([
@@ -70,12 +73,21 @@ class CandidateController extends Controller
             'address' => $request->address,
         ]);
 
+        $salesPartner = null;
+        if ($request->sales_partner_id) {
+            $salesPartner = \App\Models\SalesPartner::find($request->sales_partner_id);
+        }
+
         Participant::create([
             'user_id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'status' => 'pending',
             'progress' => 0,
+            'sales_partner_id' => $request->sales_partner_id,
+            'voucher_code' => $request->voucher_code,
+            // Automatically fill referred_by if sales partner is selected, for backward compatibility
+            'referred_by' => $salesPartner ? $salesPartner->code : null,
         ]);
 
         return redirect()->route('admin.candidates.index')->with('success', 'Kandidat berhasil ditambahkan.');
@@ -89,8 +101,9 @@ class CandidateController extends Controller
 
     public function edit($id)
     {
-        $candidate = User::where('role', 'candidate')->with('profile')->findOrFail($id);
-        return view('admin.candidates.edit', compact('candidate'));
+        $candidate = User::where('role', 'candidate')->with('profile', 'participant')->findOrFail($id);
+        $salesPartners = \App\Models\SalesPartner::with('user')->get();
+        return view('admin.candidates.edit', compact('candidate', 'salesPartners'));
     }
 
     public function update(Request $request, $id)
@@ -101,9 +114,12 @@ class CandidateController extends Controller
             'name' => 'required|string|max:255',
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'phone' => 'nullable|string|max:20',
+            'identity_no' => 'required|numeric|digits:16',
             'address' => 'nullable|string',
             'status' => 'required|in:active,pending,banned',
             'avatar' => 'nullable|image|max:2048',
+            'sales_partner_id' => 'nullable|exists:sales_partners,id',
+            'voucher_code' => 'nullable|string|max:50',
         ]);
 
         $user->update([
@@ -132,15 +148,25 @@ class CandidateController extends Controller
             ['user_id' => $user->id],
             [
                 'phone' => $request->phone,
+                'identity_no' => $request->identity_no,
                 'address' => $request->address,
             ]
         );
+
+        $salesPartner = null;
+        if ($request->sales_partner_id) {
+            $salesPartner = \App\Models\SalesPartner::find($request->sales_partner_id);
+        }
 
         $user->participant()->updateOrCreate(
             ['user_id' => $user->id],
             [
                 'name' => $request->name,
                 'email' => $request->email,
+                'sales_partner_id' => $request->sales_partner_id,
+                'voucher_code' => $request->voucher_code,
+                // Update referred_by as well for consistency
+                'referred_by' => $salesPartner ? $salesPartner->code : null,
             ]
         );
 

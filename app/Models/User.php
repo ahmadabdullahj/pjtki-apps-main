@@ -26,6 +26,8 @@ class User extends Authenticatable
         'avatar',
         'phone',
         'google_id',
+        'referred_by',
+        'sales_partner_id',
     ];
 
     /**
@@ -98,8 +100,18 @@ class User extends Authenticatable
         
         $role = $this->roleModel;
         if (!$role) return false;
+        
+        return $role->permissions->contains('slug', $permissionSlug);
+    }
 
-        return $role->permissions()->where('slug', $permissionSlug)->exists();
+    public function feeClaimsMade()
+    {
+        return $this->hasMany(FeeClaim::class, 'user_id');
+    }
+
+    public function feeClaimsTargeted()
+    {
+        return $this->hasMany(FeeClaim::class, 'source_user_id');
     }
 
     public function scopeCustom($query)

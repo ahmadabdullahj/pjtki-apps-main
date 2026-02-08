@@ -27,8 +27,14 @@
                         </ul>
                     </div>
                 @endif
+                @if(session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
 
-                <form action="{{ route('training.programs.store') }}" method="POST">
+                <form action="{{ route('training.programs.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     
                     <div class="row g-4">
@@ -61,6 +67,15 @@
                             <textarea class="form-control" id="description" name="description" rows="3" placeholder="Jelaskan secara singkat tentang program ini..." required>{{ old('description') }}</textarea>
                         </div>
 
+                        <div class="col-12">
+                            <label for="image" class="form-label fw-bold">Gambar Background (Opsional)</label>
+                            <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/*">
+                            <div class="form-text">Format: JPG, PNG, GIF. Maks: 2MB. Gambar akan ditampilkan pada kartu pelatihan.</div>
+                            @error('image')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         <!-- Detail Pelaksanaan -->
                         <div class="col-12 mt-4">
                             <h6 class="text-secondary fw-bold border-bottom pb-2 mb-3">Detail Pelaksanaan</h6>
@@ -80,6 +95,11 @@
                         </div>
 
                         <div class="col-md-4">
+                            <label for="quota" class="form-label fw-bold">Kuota Peserta</label>
+                            <input type="number" class="form-control" id="quota" name="quota" value="{{ old('quota') }}" placeholder="Contoh: 20" min="0" required>
+                        </div>
+
+                        <div class="col-md-4">
                             <label for="start_date" class="form-label fw-bold">Tanggal Mulai</label>
                             <input type="date" class="form-control" id="start_date" name="start_date" value="{{ old('start_date') }}" required>
                         </div>
@@ -87,6 +107,22 @@
                         <div class="col-md-6">
                             <label for="instructor" class="form-label fw-bold">Instruktur / Pengajar</label>
                             <input type="text" class="form-control" id="instructor" name="instructor" value="{{ old('instructor') }}" placeholder="Nama Instruktur Utama" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="fee" class="form-label fw-bold">Biaya Pelatihan (Rp)</label>
+                            <input type="number" class="form-control" id="fee" name="fee" value="{{ old('fee') }}" placeholder="Contoh: 5000000" min="0" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="level" class="form-label fw-bold">Level / Tingkatan</label>
+                            <select class="form-select" id="level" name="level" required>
+                                <option value="1" {{ old('level') == 1 ? 'selected' : '' }}>Level 1 (Pemula)</option>
+                                <option value="2" {{ old('level') == 2 ? 'selected' : '' }}>Level 2 (Dasar)</option>
+                                <option value="3" {{ old('level') == 3 ? 'selected' : '' }}>Level 3 (Menengah)</option>
+                                <option value="4" {{ old('level') == 4 ? 'selected' : '' }}>Level 4 (Lanjutan)</option>
+                                <option value="5" {{ old('level') == 5 ? 'selected' : '' }}>Level 5 (Ahli)</option>
+                            </select>
                         </div>
 
                         <div class="col-md-6">
@@ -114,6 +150,11 @@
                         <div class="col-12">
                             <label for="syllabus" class="form-label fw-bold">Silabus / Materi (Opsional)</label>
                             <textarea class="form-control" id="syllabus" name="syllabus" rows="5" placeholder="Rincian materi yang akan dipelajari...">{{ old('syllabus') }}</textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="link" class="form-label fw-bold">Link (URL)</label>
+                            <input type="url" class="form-control" id="link" name="link" value="{{ old('link') }}" placeholder="https://example.com">
                         </div>
 
                         <div class="col-12 mt-5 d-flex justify-content-end gap-2">

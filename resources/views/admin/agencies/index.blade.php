@@ -121,7 +121,12 @@
                                     <i class="fas fa-ellipsis-v"></i>
                                 </button>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="{{ route('admin.agencies.show', $agency->id) }}"><i class="fas fa-eye me-2"></i> Detail</a></li>
+                                    <li>
+                                        <button class="dropdown-item details-toggle" 
+                                            data-id="{{ $agency->id }}">
+                                            <i class="fas fa-eye me-2"></i> Detail
+                                        </button>
+                                    </li>
                                     <li><a class="dropdown-item" href="{{ route('admin.agencies.edit', $agency->id) }}"><i class="fas fa-edit me-2"></i> Edit</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
@@ -132,6 +137,96 @@
                                         </form>
                                     </li>
                                 </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr id="agency-details-{{ $agency->id }}" class="details-row" style="display:none;">
+                        <td colspan="6">
+                            <div class="p-3 rounded border bg-light">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <i class="fas fa-building fa-2x text-muted me-2"></i>
+                                            <div>
+                                                <div class="fw-bold">{{ $agency->company_name ?? $agency->name }}</div>
+                                                <small class="text-muted">License: {{ $agency->license_number ?? '-' }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            @if($agency->status == 'verified')
+                                                <span class="badge bg-success">Verified</span>
+                                            @elseif($agency->status == 'pending')
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            @else
+                                                <span class="badge bg-danger">{{ ucfirst($agency->status) }}</span>
+                                            @endif
+                                        </div>
+                                        <div class="small text-muted">Penanggung Jawab</div>
+                                        <div class="d-flex align-items-center">
+                                            <img src="https://ui-avatars.com/api/?name={{ urlencode($agency->user->name ?? 'User') }}" class="rounded-circle me-2" width="32" height="32" alt="PJ">
+                                            <div>
+                                                <div class="fw-semibold">{{ $agency->user->name ?? '-' }}</div>
+                                                <small class="text-muted">{{ $agency->user->email ?? '-' }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="card-container mb-3">
+                                            <h6 class="mb-2">Informasi Perusahaan</h6>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="small text-muted">Alamat</div>
+                                                    <div class="fw-semibold">{{ $agency->address }}</div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="small text-muted">Bergabung Sejak</div>
+                                                    <div class="fw-semibold">{{ $agency->created_at->format('d M Y') }}</div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="small text-muted">Total Profit</div>
+                                                    <div class="fw-semibold">Rp {{ number_format($agency->total_profit, 0, ',', '.') }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-container mb-3">
+                                            <h6 class="mb-2">Deskripsi</h6>
+                                            <div class="text-muted">{!! nl2br(e($agency->description)) !!}</div>
+                                        </div>
+                                        <div class="card-container">
+                                            <h6 class="mb-2">Lowongan Aktif</h6>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-hover mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Judul</th>
+                                                            <th>Negara</th>
+                                                            <th>Status</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @forelse($agency->jobs as $job)
+                                                        <tr>
+                                                            <td>{{ $job->title }}</td>
+                                                            <td>{{ $job->countryRef->name ?? $job->country ?? '-' }}</td>
+                                                            <td>
+                                                                @if($job->is_active)
+                                                                    <span class="badge bg-success">Aktif</span>
+                                                                @else
+                                                                    <span class="badge bg-secondary">Inactive</span>
+                                                                @endif
+                                                            </td>
+                                                        </tr>
+                                                        @empty
+                                                        <tr>
+                                                            <td colspan="3" class="text-center text-muted">Belum ada lowongan.</td>
+                                                        </tr>
+                                                        @endforelse
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </td>
                     </tr>
@@ -148,4 +243,20 @@
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.details-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const id = this.dataset.id;
+            const row = document.getElementById('agency-details-' + id);
+            const table = this.closest('table');
+            table.querySelectorAll('.details-row').forEach(function(r) {
+                if (r !== row) r.style.display = 'none';
+            });
+            row.style.display = (row.style.display === 'none' || row.style.display === '') ? '' : 'none';
+        });
+    });
+});
+</script>
 @endsection

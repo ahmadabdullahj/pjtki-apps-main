@@ -1,6 +1,6 @@
 @extends('layouts.landing')
 
-@section('title', 'Kandidat Training')
+@section('title', 'Peserta Training')
 
 @section('content')
 <div class="row">
@@ -9,20 +9,34 @@
         <div class="card border-0 shadow-sm sticky-top" style="top: 100px; z-index: 1000;">
             <div class="card-body p-0">
                 <div class="list-group list-group-flush rounded-3">
-                    <a href="{{ route('mitra.dashboard') }}" class="list-group-item list-group-item-action py-3">
+                    <a href="{{ route('dashboard') }}" class="list-group-item list-group-item-action py-3">
                         <i class="fas fa-home me-2"></i> Dashboard
                     </a>
-                    <a href="{{ route('sales.candidates.index') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('sales.candidates.index') ? 'active' : '' }}">
+                    
+                    <div class="list-group-item py-3 bg-light fw-bold">
                         <i class="fas fa-users me-2"></i> Data Kandidat
+                    </div>
+                    <a href="{{ route('sales.candidates.index') }}" class="list-group-item list-group-item-action ps-5 py-2 {{ request()->routeIs('sales.candidates.index') ? 'active' : '' }} d-flex justify-content-between align-items-center">
+                        <small>Peserta Masuk</small>
+                        <span class="badge bg-primary rounded-pill">{{ $sales_stats['verifikasi'] ?? 0 }}</span>
                     </a>
-                    <a href="{{ route('sales.candidates.training') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('sales.candidates.training') ? 'active' : '' }}">
-                        <i class="fas fa-graduation-cap me-2"></i> Kandidat Training
+                    <a href="{{ route('sales.candidates.training') }}" class="list-group-item list-group-item-action ps-5 py-2 {{ request()->routeIs('sales.candidates.training') ? 'active' : '' }} d-flex justify-content-between align-items-center">
+                        <small>Peserta Training</small>
+                        <span class="badge bg-warning text-dark rounded-pill">{{ $sales_stats['training'] ?? 0 }}</span>
                     </a>
+                    <a href="{{ route('sales.candidates.flown') }}" class="list-group-item list-group-item-action ps-5 py-2 {{ request()->routeIs('sales.candidates.flown') ? 'active' : '' }} d-flex justify-content-between align-items-center">
+                        <small>Peserta Terbang</small>
+                        <span class="badge bg-success rounded-pill">{{ $sales_stats['flown'] ?? 0 }}</span>
+                    </a>
+
                     <a href="{{ route('sales.finance') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('sales.finance') ? 'active' : '' }}">
                         <i class="fas fa-wallet me-2"></i> Keuangan
                     </a>
                     <a href="{{ route('sales.reports') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('sales.reports') ? 'active' : '' }}">
                         <i class="fas fa-chart-line me-2"></i> Laporan
+                    </a>
+                    <a href="{{ route('sales.vouchers') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('sales.vouchers') ? 'active' : '' }}">
+                        <i class="fas fa-ticket-alt me-2"></i> Voucher & Referral
                     </a>
                 </div>
             </div>
@@ -34,119 +48,84 @@
         <div class="card border-0 shadow-sm">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h4 class="fw-bold mb-0">Kandidat Training</h4>
+                    <h4 class="fw-bold mb-0">Peserta Training</h4>
                     <span class="badge bg-primary rounded-pill">{{ $enrollments->total() }} Peserta</span>
                 </div>
-
-                @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                @endif
-
+                
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+                    <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>No</th>
-                                <th>Kandidat</th>
-                                <th>Program Pelatihan</th>
+                                <th class="ps-4">Tgl Mulai</th>
+                                <th>Nama Peserta</th>
+                                <th>Program & LPK</th>
                                 <th>Status</th>
-                                <th>Progress</th>
-                                <th>Aksi</th>
+                                <th>Potensi Fee</th>
+                                <th class="text-end pe-4">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($enrollments as $key => $enrollment)
+                            @forelse($enrollments as $enrollment)
                             <tr>
-                                <td>{{ $enrollments->firstItem() + $key }}</td>
+                                <td class="ps-4">{{ $enrollment->schedule_date ? $enrollment->schedule_date->format('d M Y') : '-' }}</td>
                                 <td>
-                                    <div class="d-flex align-items-center">
-                                        @if($enrollment->candidate->avatar)
-                                            <img src="{{ asset('storage/' . $enrollment->candidate->avatar) }}" alt="" class="rounded-circle me-2" width="32" height="32">
-                                        @else
-                                            <div class="bg-light rounded-circle p-2 me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
-                                                <i class="fas fa-user text-secondary"></i>
-                                            </div>
-                                        @endif
-                                        <div>
-                                            <div class="fw-bold text-dark">{{ $enrollment->candidate->name ?? 'N/A' }}</div>
-                                            <div class="small text-muted">{{ $enrollment->candidate->email ?? '-' }}</div>
-                                        </div>
-                                    </div>
+                                    <div class="fw-bold">{{ $enrollment->candidate->name ?? 'N/A' }}</div>
+                                    <small class="text-muted">{{ $enrollment->candidate->email ?? '-' }}</small>
                                 </td>
                                 <td>
-                                    <div class="fw-bold text-primary">{{ $enrollment->training->title ?? 'N/A' }}</div>
-                                    <div class="small text-muted">
-                                        <i class="fas fa-building me-1"></i> 
-                                        {{ $enrollment->training->trainingCenter->institution_name ?? 'LPK Tidak Diketahui' }}
-                                    </div>
+                                    <div class="fw-bold text-dark">{{ $enrollment->training->title ?? 'N/A' }}</div>
+                                    <small class="text-muted">{{ $enrollment->training->trainingCenter->institution_name ?? 'LPK Partner' }}</small>
                                 </td>
                                 <td>
                                     @php
-                                        $statusClass = match($enrollment->status) {
-                                            'active' => 'success',
-                                            'pending' => 'warning',
-                                            'completed' => 'primary',
-                                            'rejected' => 'danger',
-                                            default => 'secondary'
-                                        };
-                                        
-                                        $paymentClass = match($enrollment->payment_status) {
-                                            'paid' => 'success',
-                                            'pending' => 'warning',
-                                            'failed' => 'danger',
-                                            default => 'secondary'
-                                        };
+                                        $badges = [
+                                            'daftar_pelatihan' => ['warning', 'Daftar'],
+                                            'proses' => ['info', 'Proses'],
+                                            'training' => ['primary', 'Training'],
+                                            'lolos' => ['success', 'Lolos'],
+                                            'tidak_lolos' => ['danger', 'Tidak Lolos'],
+                                            'pending' => ['secondary', 'Pending'],
+                                            'active' => ['info', 'Aktif'],
+                                            'completed' => ['success', 'Selesai'],
+                                            'dropped' => ['danger', 'Dropped']
+                                        ];
+                                        $status = $enrollment->status;
+                                        $badge = $badges[$status] ?? ['secondary', $status];
                                     @endphp
-                                    <span class="badge bg-{{ $statusClass }} mb-1">{{ ucfirst($enrollment->status) }}</span>
-                                    <div class="small mt-1">
-                                        <i class="fas fa-money-bill-wave me-1 text-muted"></i>
-                                        <span class="text-{{ $paymentClass }} fw-bold">{{ ucfirst($enrollment->payment_status) }}</span>
-                                    </div>
-                                </td>
-                                <td style="width: 150px;">
-                                    <div class="d-flex align-items-center">
-                                        <div class="progress flex-grow-1 me-2" style="height: 6px;">
-                                            <div class="progress-bar bg-info" role="progressbar" 
-                                                style="width: {{ $enrollment->current_progress }}%;" 
-                                                aria-valuenow="{{ $enrollment->current_progress }}" 
-                                                aria-valuemin="0" 
-                                                aria-valuemax="100"></div>
-                                        </div>
-                                        <span class="small fw-bold">{{ $enrollment->current_progress }}%</span>
-                                    </div>
+                                    <span class="badge bg-{{ $badge[0] }}">{{ ucfirst($badge[1]) }}</span>
+                                    @if($status == 'training')
+                                        <div class="small mt-1 text-primary">{{ $enrollment->current_progress }}%</div>
+                                    @endif
                                 </td>
                                 <td>
-                                    <div class="btn-group">
-                                        <button type="button" class="btn btn-sm btn-outline-primary" title="Detail">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-sm btn-outline-success" title="Hubungi">
-                                            <i class="fab fa-whatsapp"></i>
-                                        </button>
-                                    </div>
+                                    <span class="text-success fw-bold">Rp 150.000</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <button class="btn btn-sm btn-success text-white" title="Klaim Fee">
+                                        <i class="fas fa-hand-holding-usd me-1"></i> Klaim
+                                    </button>
+                                    <a href="#" class="btn btn-sm btn-outline-primary ms-1" title="Detail">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
                                 </td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="6" class="text-center py-5">
-                                    <div class="text-muted">
-                                        <i class="fas fa-user-graduate fa-3x mb-3 opacity-50"></i>
-                                        <p class="mb-0">Belum ada kandidat yang mengikuti pelatihan.</p>
-                                    </div>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="fas fa-user-graduate fs-1 mb-3 d-block opacity-25"></i>
+                                    Belum ada peserta training.
                                 </td>
                             </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
-
-                <!-- Pagination -->
+                
+                @if($enrollments instanceof \Illuminate\Pagination\LengthAwarePaginator && $enrollments->hasPages())
                 <div class="mt-4">
                     {{ $enrollments->links() }}
                 </div>
+                @endif
             </div>
         </div>
     </div>

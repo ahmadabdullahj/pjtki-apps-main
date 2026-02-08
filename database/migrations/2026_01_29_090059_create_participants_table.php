@@ -42,7 +42,8 @@ return new class extends Migration
 
             // Progress & Status
             $table->unsignedTinyInteger('progress')->default(0); // 0-100
-            $table->string('status')->default('pending');
+            // Status: register, verifikasi, training, pending, flown
+            $table->enum('status', ['register', 'verifikasi', 'training', 'pending', 'flown'])->default('register');
 
             // Flight Info
             $table->date('flight_date')->nullable();
@@ -52,6 +53,8 @@ return new class extends Migration
 
             // Referral
             $table->string('referred_by')->nullable();
+            $table->unsignedBigInteger('sales_partner_id')->nullable(); // Constraint added in later migration due to table order
+            $table->string('voucher_code')->nullable();
 
             // Payment
             $table->decimal('total_fee', 15, 2)->default(0);

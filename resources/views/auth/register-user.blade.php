@@ -246,6 +246,13 @@
                                     </div>
                                 </div>
 
+                                <div class="mb-3">
+                                    <label for="referral_code" class="form-label">Kode Referral (Opsional)</label>
+                                    <input type="text" class="form-control" id="referral_code" name="referral_code" 
+                                           value="{{ old('referral_code', request('ref')) }}" placeholder="Masukkan kode referral jika ada">
+                                    <div class="form-text">Jika Anda direferensikan oleh Mitra Sales/Agency/LPK</div>
+                                </div>
+
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label for="password" class="form-label">Password *</label>
@@ -385,6 +392,38 @@
                 }
             });
         });
+
+        // NIK/KTP Validation (16 digits only)
+        const nikInput = document.getElementById('id_card_number');
+        if (nikInput) {
+            nikInput.addEventListener('input', function(e) {
+                // Remove non-numeric characters
+                this.value = this.value.replace(/\D/g, '');
+                
+                // Show/hide validation state
+                if (this.value.length !== 16 && this.value.length > 0) {
+                    this.classList.add('is-invalid');
+                } else {
+                    this.classList.remove('is-invalid');
+                }
+            });
+
+            // Prevent form submission if NIK is not 16 digits
+            document.getElementById('registrationForm').addEventListener('submit', function(e) {
+                if (nikInput.value.length !== 16) {
+                    e.preventDefault();
+                    nikInput.classList.add('is-invalid');
+                    alert('Nomor KTP harus 16 digit angka.');
+                    nikInput.focus();
+                    
+                    // Switch to step 1 if we are not there (though validation usually prevents moving steps, 
+                    // this is a safety net for final submission)
+                    if(currentStep !== 1) {
+                         prevStep(1);
+                    }
+                }
+            });
+        }
     </script>
 </body>
 </html>

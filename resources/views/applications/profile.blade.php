@@ -12,8 +12,8 @@
                     <div class="list-group-item bg-primary text-white fw-bold py-3">
                         <i class="fas fa-bars me-2"></i> Menu Mitra
                     </div>
-                    <a href="{{ route('mitra.dashboard') }}" class="list-group-item list-group-item-action py-3">
-                        <i class="fas fa-home me-2 text-primary"></i> Dashboard
+                    <a href="{{ route('dashboard') }}" class="list-group-item list-group-item-action py-3">
+                        <i class="fas fa-home me-2"></i> Dashboard
                     </a>
                     <a href="{{ route('mitra.profile') }}" class="list-group-item list-group-item-action py-3 active">
                         <i class="fas fa-user-circle me-2 text-white"></i>
@@ -125,6 +125,26 @@
                             <label for="phone" class="form-label fw-bold">Nomor Telepon / WhatsApp</label>
                             <input type="text" class="form-control" id="phone" name="phone" value="{{ old('phone', $user->phone) }}" placeholder="08123456789">
                         </div>
+
+                        <!-- Referral Code Section -->
+                        @if(!in_array($user->role, ['admin', 'manager']))
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Kode Referral Terdaftar</label>
+                            @if($user->referred_by)
+                                <div class="input-group">
+                                    <span class="input-group-text bg-success text-white"><i class="fas fa-check-circle"></i></span>
+                                    <input type="text" class="form-control bg-light fw-bold text-success" value="{{ $user->referred_by }}" readonly>
+                                </div>
+                                <small class="text-success">Anda telah terdaftar menggunakan kode referral ini.</small>
+                            @else
+                                <div class="input-group">
+                                    <span class="input-group-text bg-warning text-dark"><i class="fas fa-exclamation-triangle"></i></span>
+                                    <input type="text" class="form-control bg-light text-muted" value="Belum ada kode referral" readonly>
+                                </div>
+                                <small class="text-danger">Segera klaim voucher jika Anda memiliki kode referral!</small>
+                            @endif
+                        </div>
+                        @endif
 
                         <!-- Data LPK (Training Center) -->
                         @if($user->role === 'training_partner')

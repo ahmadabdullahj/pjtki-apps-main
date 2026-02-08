@@ -16,7 +16,7 @@ class PasswordController extends Controller
      */
     public function edit(Request $request): View
     {
-        return view('auth.password.edit', [
+        return view('auth.change-password', [
             'user' => $request->user(),
         ]);
     }

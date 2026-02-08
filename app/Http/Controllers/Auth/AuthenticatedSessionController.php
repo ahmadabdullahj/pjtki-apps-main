@@ -28,6 +28,25 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $user = Auth::user();
+        // Restrict standard login to candidates only (or users without specific roles)
+        // If user has a role meant for other login portals, force them to use those.
+        $restrictedRoles = [
+            'admin', 
+            'agency', 'training', 'sales', // Corporate
+            'agency_partner', 'training_partner', 'sales_partner', 'company_partner' // Mitra
+        ];
+
+        if (in_array($user->role, $restrictedRoles)) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'login_input' => 'Silakan login melalui portal khusus sesuai role Anda (Admin/Corporate/Mitra).',
+            ]);
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

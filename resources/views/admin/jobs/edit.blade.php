@@ -40,6 +40,20 @@
                     </div>
                 </div>
 
+                <div class="mb-3">
+                    <label for="image" class="form-label">Gambar Background (Opsional)</label>
+                    @if($job->image)
+                        <div class="mb-2">
+                            <img src="{{ asset('storage/' . $job->image) }}" alt="Current Image" class="img-thumbnail" style="max-height: 150px">
+                        </div>
+                    @endif
+                    <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/*">
+                    <div class="form-text">Format: JPG, PNG, GIF. Maks: 2MB.</div>
+                    @error('image')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <label for="agency_id" class="form-label">Mitra Agensi</label>

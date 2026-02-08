@@ -12,18 +12,38 @@
                     <div class="list-group-item bg-primary text-white fw-bold py-3">
                         <i class="fas fa-bars me-2"></i> Menu Agency
                     </div>
-                    <a href="{{ route('mitra.dashboard') }}" class="list-group-item list-group-item-action py-3">
+                    <a href="{{ route('dashboard') }}" class="list-group-item list-group-item-action py-3">
                         <i class="fas fa-home me-2"></i> Dashboard
                     </a>
-                    <a href="{{ route('agency.candidates.index') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('agency.candidates.*') ? 'active' : '' }}">
-                        <i class="fas fa-users me-2 text-primary"></i> Data Kandidat
+                    <a href="{{ route('agency.candidates.index') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('agency.candidates.index') ? 'active' : '' }} d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-users me-2"></i> Data Kandidat</span>
+                        <span class="badge bg-primary rounded-pill">{{ $stats['process'] ?? 0 }}</span>
                     </a>
-                    <a href="{{ route('agency.candidates.training') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('agency.candidates.training') ? 'active' : '' }}">
-                        <i class="fas fa-graduation-cap me-2"></i> Proses Pelatihan
+                    <a href="{{ route('agency.candidates.training') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('agency.candidates.training') ? 'active' : '' }} d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-graduation-cap me-2"></i> Proses Pelatihan</span>
+                        <span class="badge bg-info rounded-pill">{{ $stats['training'] ?? 0 }}</span>
                     </a>
-                    <a href="{{ route('agency.candidates.flown') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('agency.candidates.flown') ? 'active' : '' }}">
-                        <i class="fas fa-plane me-2"></i> Sudah Terbang
+                    <a href="{{ route('agency.candidates.flown') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('agency.candidates.flown') ? 'active' : '' }} d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-plane me-2"></i> Sudah Terbang</span>
+                        <span class="badge bg-success rounded-pill">{{ $stats['flown'] ?? 0 }}</span>
                     </a>
+                    
+                    <div class="list-group-item bg-light fw-bold py-2 mt-2 text-muted small text-uppercase">
+                        Manajemen
+                    </div>
+                    <a href="{{ route('agency.jobs.index') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('agency.jobs.*') ? 'active' : '' }}">
+                        <i class="fas fa-briefcase me-2"></i> Lowongan Kerja
+                    </a>
+                    <a href="{{ route('agency.fees.index') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('agency.fees.*') ? 'active' : '' }}">
+                        <i class="fas fa-tags me-2"></i> Fee Negara
+                    </a>
+                    <a href="{{ route('agency.countries.index') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('agency.countries.*') ? 'active' : '' }}">
+                        <i class="fas fa-globe-asia me-2"></i> Negara Tujuan
+                    </a>
+
+                    <div class="list-group-item bg-light fw-bold py-2 mt-2 text-muted small text-uppercase">
+                        Keuangan & Laporan
+                    </div>
                     <a href="{{ route('agency.finance') }}" class="list-group-item list-group-item-action py-3 {{ request()->routeIs('agency.finance') ? 'active' : '' }}">
                         <i class="fas fa-wallet me-2"></i> Keuangan
                     </a>
@@ -39,7 +59,10 @@
     <div class="col-lg-9">
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
-                <h5 class="fw-bold mb-0 text-primary"><i class="fas fa-users me-2"></i> Data Kandidat Agency</h5>
+                <h5 class="fw-bold mb-0 text-primary"><i class="fas fa-users me-2"></i> Data Kandidat (Proses)</h5>
+                <button class="btn btn-primary btn-sm rounded-pill px-3">
+                    <i class="fas fa-plus me-1"></i> Tambah Kandidat
+                </button>
             </div>
             <div class="card-body">
                 @if(session('success'))
@@ -54,72 +77,81 @@
                         <thead class="bg-light text-secondary small text-uppercase">
                             <tr>
                                 <th class="border-0 ps-4 rounded-start">Kandidat</th>
-                                <th class="border-0">Pekerjaan</th>
-                                <th class="border-0">Negara</th>
+                                <th class="border-0">Kontak</th>
                                 <th class="border-0">Tanggal Daftar</th>
                                 <th class="border-0">Status</th>
                                 <th class="border-0 text-end rounded-end pe-4">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($candidates as $application)
+                            @forelse($candidates as $participant)
                             <tr>
                                 <td class="ps-4">
                                     <div class="d-flex align-items-center">
-                                        <div class="bg-light rounded-circle p-2 me-3 text-primary d-flex align-items-center justify-center" style="width: 40px; height: 40px;">
-                                            @if(optional($application->candidate)->avatar)
-                                                <img src="{{ asset('storage/' . $application->candidate->avatar) }}" alt="Avatar" class="rounded-circle" style="width: 100%; height: 100%; object-fit: cover;">
+                                        <div class="bg-light rounded-circle p-2 me-3 text-primary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                            @if(optional($participant->user)->avatar)
+                                                <img src="{{ asset('storage/' . $participant->user->avatar) }}" alt="Avatar" class="rounded-circle" style="width: 100%; height: 100%; object-fit: cover;">
                                             @else
                                                 <i class="fas fa-user"></i>
                                             @endif
                                         </div>
                                         <div>
-                                            <h6 class="fw-bold mb-0 text-dark">{{ optional($application->candidate)->name ?? 'User Deleted' }}</h6>
-                                            <small class="text-muted">ID: #{{ optional($application->candidate)->id ?? '-' }}</small>
+                                            <h6 class="fw-bold mb-0 text-dark">{{ $participant->name }}</h6>
+                                            <small class="text-muted">ID: #{{ $participant->id }}</small>
                                         </div>
                                     </div>
                                 </td>
-                                <td>{{ optional($application->job)->title ?? 'Job Deleted' }}</td>
                                 <td>
-                                    <span class="d-flex align-items-center">
-                                        <i class="fas fa-flag me-2 text-muted"></i> {{ optional($application->job)->countryRef->name ?? optional($application->job)->country ?? '-' }}
-                                    </span>
+                                    <div class="small"><i class="fas fa-envelope me-1 text-muted"></i> {{ $participant->email ?? '-' }}</div>
+                                    <div class="small"><i class="fas fa-phone me-1 text-muted"></i> {{ $participant->phone ?? '-' }}</div>
                                 </td>
-                                <td>{{ $application->created_at->format('d M Y') }}</td>
+                                <td>{{ $participant->created_at->format('d M Y') }}</td>
                                 <td>
-                                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3">
-                                        {{ ucfirst($application->status) }}
+                                    @php
+                                        $statusClass = match($participant->status) {
+                                            'register' => 'secondary',
+                                            'verifikasi' => 'warning',
+                                            'proses' => 'info',
+                                            'training' => 'primary',
+                                            'flown', 'berangkat', 'terbang' => 'success',
+                                            default => 'light'
+                                        };
+                                    @endphp
+                                    <span class="badge bg-{{ $statusClass }} bg-opacity-10 text-{{ $statusClass }} rounded-pill px-3">
+                                        {{ ucfirst($participant->status) }}
                                     </span>
                                 </td>
                                 <td class="text-end pe-4">
-                                    <div class="dropdown">
-                                        <button class="btn btn-sm btn-light rounded-circle" type="button" data-bs-toggle="dropdown">
-                                            <i class="fas fa-ellipsis-v text-muted"></i>
+                                    <div class="btn-group">
+                                        <a href="#" class="btn btn-sm btn-outline-primary" title="Detail">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-success dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <span class="visually-hidden">Toggle Dropdown</span>
                                         </button>
-                                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow">
-                                            <li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2 text-info"></i> Detail</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2 text-warning"></i> Edit</a></li>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item" href="#"><i class="fas fa-check text-success me-2"></i> Terima / Proses</a></li>
+                                            <li><a class="dropdown-item" href="#"><i class="fas fa-calendar-alt text-info me-2"></i> Jadwal Interview</a></li>
                                             <li><hr class="dropdown-divider"></li>
-                                            <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash-alt me-2"></i> Hapus</a></li>
+                                            <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-times me-2"></i> Tolak</a></li>
                                         </ul>
                                     </div>
                                 </td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
-                                    <img src="{{ asset('assets/images/empty.svg') }}" alt="No Data" class="mb-3" style="height: 100px; opacity: 0.5;">
-                                    <p class="mb-0">Belum ada data kandidat tersedia.</p>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/7486/7486754.png" alt="Empty" style="width: 64px; opacity: 0.5;" class="mb-3">
+                                    <p class="mb-0">Belum ada kandidat baru.</p>
                                 </td>
                             </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
-
-                <!-- Pagination -->
-                <div class="mt-4">
-                    {{ $candidates->links() }} 
+                
+                <div class="d-flex justify-content-end mt-4">
+                    {{ $candidates->links() }}
                 </div>
             </div>
         </div>

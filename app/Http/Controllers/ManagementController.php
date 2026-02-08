@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\Job;
 use App\Models\Training;
@@ -12,6 +13,10 @@ use App\Models\Transaction;
 use App\Models\SalesCommission;
 use App\Models\Payout;
 use App\Models\SystemSetting;
+use App\Models\TrainingEnrollment;
+use App\Models\CandidateDetail;
+use App\Models\Participant;
+use Carbon\Carbon;
 use Illuminate\Support\Str;
 
 class ManagementController extends Controller
@@ -356,6 +361,263 @@ class ManagementController extends Controller
         return view('admin.sales.payout', compact('payouts'));
     }
 
+    public function trainingDashboard()
+    {
+        $total_lpks = TrainingCenter::count();
+        $active_lpks = TrainingCenter::where('status', 'active')->count();
+        $total_programs = Training::count();
+        $pending_verifications = TrainingCenter::where('status', 'pending')->count();
+        return view('admin.training.dashboard', compact('total_lpks', 'active_lpks', 'total_programs', 'pending_verifications'));
+    }
+
+    public function trainingUsers()
+    {
+        $users = User::whereIn('role', ['training_partner', 'training'])->latest()->paginate(20);
+        $roles = DB::table('roles')->get()->keyBy('code');
+        $rolePermissionsCounts = DB::table('role_permissions')
+            ->select('roles.code as role_code', DB::raw('COUNT(role_permissions.id) as total'))
+            ->join('roles', 'roles.id', '=', 'role_permissions.role_id')
+            ->groupBy('roles.code')
+            ->pluck('total', 'role_code')
+            ->toArray();
+        $loginActivitiesRaw = DB::table('sessions')
+            ->select('user_id', DB::raw('MAX(last_activity) as last'))
+            ->groupBy('user_id')
+            ->get()
+            ->keyBy('user_id');
+        $loginActivities = [];
+        foreach ($users as $u) {
+            $last = $loginActivitiesRaw->get($u->id)->last ?? null;
+            $loginActivities[$u->id] = $last ? Carbon::createFromTimestamp($last)->toDateTimeString() : null;
+        }
+        return view('admin.training.users', compact('users', 'roles', 'rolePermissionsCounts', 'loginActivities'));
+    }
+
+    public function trainingValuta()
+    {
+        $currencyRates = SystemSetting::where('group', 'currency_rates')->get();
+        $placementFees = SystemSetting::where('group', 'placement_fee')->get();
+        $paymentHistory = Transaction::latest()->take(20)->get();
+        $totalIncome = Transaction::where('type', 'income')->sum('amount');
+        $totalExpense = Transaction::where('type', 'expense')->sum('amount');
+        $financeSummary = [
+            'income' => $totalIncome,
+            'expense' => $totalExpense,
+            'profit' => $totalIncome - $totalExpense,
+        ];
+        
+        // New Features Data
+        $destinationCountries = SystemSetting::where('group', 'destination_countries')->get(); 
+        $autoRateSettings = SystemSetting::where('group', 'auto_rate_settings')->first();
+        // Mocking large transactions for confirmation
+        $pendingLargeTransactions = Transaction::where('amount', '>=', 10000000)
+            ->where('status', 'pending') // Assuming 'pending' status exists or we use a flag
+            ->get();
+            
+        return view('admin.training.valuta', compact(
+            'currencyRates', 'placementFees', 'paymentHistory', 'financeSummary',
+            'destinationCountries', 'autoRateSettings', 'pendingLargeTransactions'
+        ));
+    }
+
+    public function trainingAdmin()
+    {
+        $participants = Participant::with('user')->latest()->paginate(10);
+        $userIds = $participants->pluck('user_id')->filter()->unique()->values();
+        $profiles = \App\Models\Profile::whereIn('user_id', $userIds)->get()->keyBy('user_id');
+        $details = CandidateDetail::whereIn('user_id', $userIds)->get()->keyBy('user_id');
+        return view('admin.training.admin', compact('participants', 'profiles', 'details'));
+    }
+
+    public function trainingSosmed()
+    {
+        $posts = [];
+        $schedule = [];
+        $engagement = [
+            'impressions' => 0,
+            'reach' => 0,
+            'likes' => 0,
+            'comments' => 0,
+            'shares' => 0,
+        ];
+        return view('admin.training.sosmed', compact('posts', 'schedule', 'engagement'));
+    }
+
+    public function trainingDigitalMarketing()
+    {
+        $campaigns = [];
+        $leads = TrainingEnrollment::whereIn('status', ['pending', 'applied'])->count();
+        $conversions = TrainingEnrollment::where('payment_status', 'paid')->count();
+        
+        // New Features Data
+        $operators = User::where('role', 'operator_dm')->get();
+        $dmAccounts = SystemSetting::where('group', 'dm_accounts')->get();
+        $budgetRequests = SystemSetting::where('group', 'dm_budget_requests')->get();
+        
+        // Mock ROAS Data
+        $roasData = [
+            'spent' => 5000000,
+            'revenue' => 15000000,
+            'roas' => 3.0,
+            'target_roas' => 4.0
+        ];
+        
+        $socialMediaAccounts = SystemSetting::where('group', 'social_media_accounts')->get();
+        $sosmedReports = SystemSetting::where('group', 'sosmed_reports')->latest()->take(5)->get();
+
+        return view('admin.training.digital-marketing', compact(
+            'campaigns', 'leads', 'conversions', 
+            'operators', 'dmAccounts', 'budgetRequests', 'roasData', 
+            'socialMediaAccounts', 'sosmedReports'
+        ));
+    }
+
+    // --- NEW FEATURES HANDLERS ---
+
+    // VALUTA HANDLERS
+    public function storeValutaCountry(Request $request) {
+        $request->validate([
+            'country_name' => 'required|string',
+            'country_code' => 'required|string|max:3',
+            'currency_code' => 'required|string|max:3',
+        ]);
+        
+        SystemSetting::create([
+            'group' => 'destination_countries',
+            'key' => strtoupper($request->country_code),
+            'value' => $request->country_name,
+            'description' => strtoupper($request->currency_code),
+            'type' => 'text'
+        ]);
+        
+        return back()->with('success', 'Negara tujuan berhasil ditambahkan.');
+    }
+
+    public function confirmTransaction($id, $action) {
+        $trx = Transaction::findOrFail($id);
+        if ($action == 'approve') {
+            $trx->status = 'success';
+            $trx->save();
+            return back()->with('success', 'Transaksi disetujui.');
+        } else {
+            $trx->status = 'failed';
+            $trx->save();
+            return back()->with('success', 'Transaksi ditolak.');
+        }
+    }
+
+    // DIGITAL MARKETING HANDLERS
+    public function storeDmOperator(Request $request) {
+        $request->validate([
+            'name' => 'required|string',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:6'
+        ]);
+        
+        User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => bcrypt($request->password),
+            'role' => 'operator_dm',
+            'status' => 'active'
+        ]);
+        
+        return back()->with('success', 'Operator DM berhasil ditambahkan.');
+    }
+
+    public function storeDmAccount(Request $request) {
+        $request->validate([
+            'platform' => 'required',
+            'account_name' => 'required',
+            'account_id' => 'required'
+        ]);
+        
+        SystemSetting::create([
+            'group' => 'dm_accounts',
+            'key' => $request->platform,
+            'value' => $request->account_name,
+            'description' => $request->account_id
+        ]);
+        
+        return back()->with('success', 'Akun iklan berhasil ditambahkan.');
+    }
+
+    public function storeDmBudget(Request $request) {
+        $request->validate([
+            'platform' => 'required',
+            'amount' => 'required|numeric',
+            'description' => 'nullable'
+        ]);
+        
+        SystemSetting::create([
+            'group' => 'dm_budget_requests',
+            'key' => $request->platform,
+            'value' => $request->amount,
+            'description' => 'pending', // Status
+            'type' => 'text' 
+        ]);
+        
+        return back()->with('success', 'Permintaan budget dikirim.');
+    }
+    
+    public function storeDmSosmed(Request $request) {
+        $request->validate([
+            'platform' => 'required',
+            'handle' => 'required',
+            'followers' => 'nullable|numeric'
+        ]);
+        
+        SystemSetting::create([
+            'group' => 'social_media_accounts',
+            'key' => $request->platform,
+            'value' => $request->handle,
+            'description' => $request->followers ?? 0
+        ]);
+        
+        return back()->with('success', 'Akun Sosmed berhasil ditambahkan.');
+    }
+
+    public function storeSosmedReport(Request $request) {
+        $request->validate([
+            'platform' => 'required',
+            'activity' => 'required',
+            'result' => 'required'
+        ]);
+        
+        SystemSetting::create([
+            'group' => 'sosmed_reports',
+            'key' => $request->platform,
+            'value' => $request->activity,
+            'description' => $request->result,
+            'type' => 'submitted' 
+        ]);
+        
+        return back()->with('success', 'Laporan Sosmed berhasil ditambahkan.');
+    }
+
+    public function trainingIT()
+    {
+        $logs = DB::table('process_logs')->latest()->take(20)->get();
+        $backupStatus = [
+            'last_backup_at' => null,
+            'status' => 'unknown',
+        ];
+        $apiEndpoints = SystemSetting::where('group', 'api')->get();
+        $serverMetrics = [
+            'cpu' => null,
+            'memory' => null,
+            'disk' => null,
+        ];
+        return view('admin.training.it', compact('logs', 'backupStatus', 'apiEndpoints', 'serverMetrics'));
+    }
+
+    public function trainingLogistik()
+    {
+        $equipment = [];
+        $shipments = [];
+        $schedules = [];
+        return view('admin.training.logistik', compact('equipment', 'shipments', 'schedules'));
+    }
     // --- FINANCE MANAGEMENT ---
     public function financeDashboard() {
         $data = [
@@ -587,22 +849,6 @@ class ManagementController extends Controller
     }
 
     // --- TRAINING MANAGEMENT ---
-    public function trainingDashboard() {
-        $data = [
-            'total_lpks' => TrainingCenter::count(),
-            'active_lpks' => TrainingCenter::where('status', 'verified')->count(),
-            'total_programs' => Training::count(),
-            'pending_verifications' => TrainingCenter::where('status', 'pending')->count(),
-        ];
-        return view('admin.training.dashboard', $data);
-    }
-
-    public function trainingUsers() {
-        // Assuming 'training' role users or similar
-        $users = User::where('role', 'training')->latest()->paginate(10);
-        return view('admin.training.users', compact('users'));
-    }
-
     public function manageTrainings() {
         $lpks = TrainingCenter::with('user')->latest()->paginate(10);
         return view('admin.training.list', compact('lpks'));
@@ -647,25 +893,5 @@ class ManagementController extends Controller
     public function trainingCurriculum() {
         $trainings = Training::with('trainingCenter')->latest()->paginate(10);
         return view('admin.training.curriculum', compact('trainings'));
-    }
-
-    // New methods for Training Manager sub-roles
-    public function trainingValuta() {
-        return view('admin.training.valuta'); // Manager Valuta Asing
-    }
-    public function trainingAdmin() {
-        return view('admin.training.admin'); // Manager Administrasi
-    }
-    public function trainingSosmed() {
-        return view('admin.training.sosmed'); // Manager Sosmed
-    }
-    public function trainingDigitalMarketing() {
-        return view('admin.training.digital-marketing'); // Manager Digital Marketing
-    }
-    public function trainingIT() {
-        return view('admin.training.it'); // Manager IT
-    }
-    public function trainingLogistik() {
-        return view('admin.training.logistik'); // Manager Logistik
     }
 }

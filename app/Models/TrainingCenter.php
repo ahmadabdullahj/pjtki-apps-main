@@ -20,7 +20,9 @@ class TrainingCenter extends Model
         'status',
         'total_profit',
         'logo',
-        'documents'
+        'documents',
+        'code',
+        'referred_by'
     ];
 
     protected $casts = [
@@ -30,7 +32,7 @@ class TrainingCenter extends Model
 
     // RELATION
 
-    public function owner()
+    public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
     }

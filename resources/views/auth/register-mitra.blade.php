@@ -141,7 +141,7 @@
                                 <h4 class="mb-4 text-success"><i class="fas fa-shapes me-2"></i>Pilih Jenis Kemitraan</h4>
                                 
                                 <div class="row g-4 justify-content-center">
-                                    <div class="col-md-5">
+                                    <div class="col-md-4">
                                         <div class="card h-100 mitra-option p-4 text-center" onclick="selectMitra('agency')">
                                             <div class="mitra-icon">
                                                 <i class="fas fa-building"></i>
@@ -151,7 +151,7 @@
                                             <input type="radio" name="mitra_type" value="agency" class="d-none" id="type_agency" required>
                                         </div>
                                     </div>
-                                    <div class="col-md-5">
+                                    <div class="col-md-4">
                                         <div class="card h-100 mitra-option p-4 text-center" onclick="selectMitra('training')">
                                             <div class="mitra-icon">
                                                 <i class="fas fa-graduation-cap"></i>
@@ -159,6 +159,16 @@
                                             <h5>Lembaga Pelatihan (LPK)</h5>
                                             <p class="text-muted small">Untuk lembaga yang menyediakan pelatihan kerja dan bahasa.</p>
                                             <input type="radio" name="mitra_type" value="training" class="d-none" id="type_training">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card h-100 mitra-option p-4 text-center" onclick="selectMitra('sales')">
+                                            <div class="mitra-icon">
+                                                <i class="fas fa-user-tie"></i>
+                                            </div>
+                                            <h5>Mitra Sales</h5>
+                                            <p class="text-muted small">Untuk agen individu/perusahaan yang mereferensikan kandidat.</p>
+                                            <input type="radio" name="mitra_type" value="sales" class="d-none" id="type_sales">
                                         </div>
                                     </div>
                                 </div>
@@ -189,6 +199,13 @@
                                     <label for="logo" class="form-label">Logo Perusahaan (Opsional)</label>
                                     <input type="file" class="form-control" id="logo" name="logo" accept="image/*">
                                     <div class="form-text">Format: JPG, PNG, GIF. Maks: 2MB</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="referral_code" class="form-label">Kode Referral (Opsional)</label>
+                                    <input type="text" class="form-control" id="referral_code" name="referral_code" 
+                                           value="{{ old('referral_code', request('ref')) }}" placeholder="Masukkan kode referral jika ada">
+                                    <div class="form-text">Jika Anda direferensikan oleh Mitra Sales/Agency/LPK</div>
                                 </div>
 
                                 <div class="mb-3">
@@ -325,7 +342,14 @@
                     isValid = false;
                 }
             } else if (step === 2) {
-                const requiredFields = ['company_name', 'license_number', 'address'];
+                let requiredFields = ['company_name', 'address'];
+                
+                // License number is required for agency and training, but optional for sales
+                const mitraType = document.querySelector('input[name="mitra_type"]:checked').value;
+                if (mitraType !== 'sales') {
+                    requiredFields.push('license_number');
+                }
+
                 requiredFields.forEach(field => {
                     const element = document.getElementById(field);
                     if (!element.value.trim()) {

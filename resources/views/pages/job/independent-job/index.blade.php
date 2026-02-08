@@ -284,9 +284,13 @@
                     <div class="flex flex-col sm:flex-row">
                         <!-- Company Logo/Initial -->
                         <div class="flex-shrink-0 mb-4 sm:mb-0 sm:mr-5">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full {{ $bgColor }} flex items-center justify-center font-bold text-lg">
-                                {{ $companyInitial }}
-                            </div>
+                            @if($job->image)
+                                <img src="{{ asset('storage/' . $job->image) }}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border border-gray-200" alt="{{ $job->company }}">
+                            @else
+                                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full {{ $bgColor }} flex items-center justify-center font-bold text-lg">
+                                    {{ $companyInitial }}
+                                </div>
+                            @endif
                         </div>
                         
                         <!-- Job Details -->

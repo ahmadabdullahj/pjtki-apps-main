@@ -33,7 +33,7 @@
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item"><strong>Telepon:</strong> {{ $application->user->profile->phone ?? '-' }}</li>
                     <li class="list-group-item"><strong>Alamat:</strong> {{ $application->user->profile->address ?? '-' }}</li>
-                    <li class="list-group-item"><strong>Tanggal Lahir:</strong> {{ $application->user->participant->birth_date ? $application->user->participant->birth_date->format('d M Y') : '-' }}</li>
+                    <li class="list-group-item"><strong>Tanggal Lahir:</strong> {{ optional($application->user->participant)->birth_date ? \Carbon\Carbon::parse($application->user->participant->birth_date)->format('d M Y') : '-' }}</li>
                     <li class="list-group-item"><strong>Status Saat Ini:</strong> <span class="badge bg-info">{{ strtoupper(str_replace('_', ' ', $application->agencyProcess->stage ?? 'Applied')) }}</span></li>
                 </ul>
             </div>

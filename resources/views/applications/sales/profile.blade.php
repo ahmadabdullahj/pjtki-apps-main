@@ -12,8 +12,8 @@
                     <div class="list-group-item bg-primary text-white fw-bold py-3">
                         <i class="fas fa-bars me-2"></i> Menu Mitra
                     </div>
-                    <a href="{{ route('mitra.dashboard') }}" class="list-group-item list-group-item-action py-3">
-                        <i class="fas fa-home me-2 text-primary"></i> Dashboard
+                    <a href="{{ route('dashboard') }}" class="list-group-item list-group-item-action py-3">
+                        <i class="fas fa-home me-2"></i> Dashboard
                     </a>
                     <a href="{{ route('mitra.profile') }}" class="list-group-item list-group-item-action py-3 active">
                         <i class="fas fa-user-circle me-2 text-white"></i> Profil Sales

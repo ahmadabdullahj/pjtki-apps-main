@@ -33,14 +33,14 @@
                     <tr>
                         <td>
                             <div class="d-flex align-items-center">
-                                <img src="https://ui-avatars.com/api/?name={{ urlencode($app->user->name) }}&background=random" class="rounded-circle me-3" width="40" height="40">
+                                <img src="https://ui-avatars.com/api/?name={{ urlencode(optional($app->user)->name ?? 'User') }}&background=random" class="rounded-circle me-3" width="40" height="40">
                                 <div>
-                                    <div class="fw-bold">{{ $app->user->name }}</div>
-                                    <div class="small text-muted">{{ $app->user->email }}</div>
+                                    <div class="fw-bold">{{ optional($app->user)->name ?? 'Nama Tidak Tersedia' }}</div>
+                                    <div class="small text-muted">{{ optional($app->user)->email ?? '-' }}</div>
                                 </div>
                             </div>
                         </td>
-                        <td>{{ $app->job->title }}</td>
+                        <td>{{ optional($app->job)->title ?? 'Pekerjaan Dihapus' }}</td>
                         <td>{{ $app->created_at->format('d M Y') }}</td>
                         <td>
                             <span class="badge bg-{{ $app->status == 'applied' ? 'secondary' : ($app->status == 'acc' ? 'success' : 'primary') }}">
